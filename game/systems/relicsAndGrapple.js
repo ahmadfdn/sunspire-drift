@@ -11,10 +11,10 @@ const RELIC_DEFS = Object.freeze([
 ]);
 
 const GRAPPLE_DEFS = Object.freeze([
-  { id: 'grp-1', x: -72, z: 54, yOffset: 12 }, { id: 'grp-2', x: -42, z: 28, yOffset: 18 },
+  { id: 'grp-1', x: -78, z: 36, yOffset: 12 }, { id: 'grp-2', x: -32, z: 42, yOffset: 16 },
   { id: 'grp-3', x: -86, z: -32, yOffset: 17 }, { id: 'grp-4', x: -64, z: -68, yOffset: 18 },
-  { id: 'grp-5', x: 76, z: -56, yOffset: 19 }, { id: 'grp-6', x: 108, z: -48, yOffset: 22 },
-  { id: 'grp-7', x: 70, z: 48, yOffset: 16 }, { id: 'grp-8', x: -16, z: 12, yOffset: 38 },
+  { id: 'grp-5', x: 86, z: -38, yOffset: 18 }, { id: 'grp-6', x: 114, z: -48, yOffset: 20 },
+  { id: 'grp-7', x: 70, z: 48, yOffset: 16 }, { id: 'grp-8', x: -24, z: -6, yOffset: 34 },
 ]);
 
 export function createRelicsAndGrappleSystem(scene, materials, state, bus) {

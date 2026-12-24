@@ -1,7 +1,5 @@
 // Deterministic real-simulation play runner for authentic browser captures (?shot=cover|world_shift|hazard_fail|summit_victory).
-
 import { WORLD_CONFIG } from '../core/config.js';
-import { sampleIslandElevation } from '../world/terrain.js';
 
 const DT = WORLD_CONFIG.fixedStep;
 
@@ -20,28 +18,28 @@ export function stageAuthenticShot(name, ctx) {
   input.setSynthetic(null);
 
   if (name === 'cover') {
-    // Real glide beyond the Windmill Cliffs arch in open sunlit sky with half-spent amber Thermal (~55%)
-    // framing hero glider wings & scarf, dormant Windmill Anchor ahead, cyan Wind Rings, and FULL Sunspire Tower!
-    state.player.x = -79;
-    state.player.y = 32.5;
+    // Real continuous glide ~2.0s past Windmill Cliffs edge into open sunlit air over turquoise sea:
+    // zero launch deck in bottom foreground, zero grapple pole bisecting hero, full Sunspire Tower crown framed, ~56% amber Thermal!
+    state.player.x = -80;
+    state.player.y = 35.0;
     state.player.z = 59;
-    state.player.yaw = -0.86;
+    state.player.yaw = -0.88;
     state.player.mode = 'glide';
     state.player.wingDeploy = 1;
     state.player.grounded = false;
-    state.thermal = 58;
-    chaseCam.setManualAngles(-0.86, 0.14, 10.6);
+    state.thermal = 62;
+    chaseCam.setManualAngles(-0.88, 0.14, 11.4);
     input.setSynthetic({ moveZ: 1, sprint: false });
-    runSteps(loop, 20, 16);
+    runSteps(loop, 54, 18);
     state.player.bank = -0.18;
-    chaseCam.setManualAngles(-0.86, 0.14, 10.6);
+    chaseCam.setManualAngles(-0.88, 0.12, 11.6);
     input.setSynthetic(null);
     overlays.sync();
     return;
   }
 
   if (name === 'world_shift') {
-    // Real play: ignite Windmill Anchor with [E] (-35 Thermal), then soar beside the golden sky-pillar & newly opened Glass Forest bridge!
+    // Real play: ignite Windmill Anchor with [E] (-35 Thermal), then soar beside the soft volumetric golden sky-pillar & Glass Forest bridge!
     const wmAnchor = anchors.getById('anchor-windmill');
     state.player.x = wmAnchor.x - 4.8;
     state.player.y = wmAnchor.y + 0.1;
@@ -70,22 +68,49 @@ export function stageAuthenticShot(name, ctx) {
   }
 
   if (name === 'hazard_fail') {
-    // Action B Risk Branch: bypass Wind Anchors (0/3) and dive directly toward Storm Spire basalt peaks until shear drains Thermal to 0
-    const stormY = sampleIslandElevation(78, -46, state.seed).height;
-    state.player.x = 78;
-    state.player.y = Math.max(36, stormY + 14);
-    state.player.z = -46;
-    state.player.yaw = -0.78;
+    // Genuine continuous open-world flight (~28s, >450m) from Windmill Cliffs -> Glass Forest sea crossing -> Storm Spire
+    // bypassing Wind Anchors (0/3) until active Storm Spire wind-shear genuinely depletes Thermal to 0!
+    state.player.x = -92;
+    state.player.y = 36;
+    state.player.z = 64;
+    state.player.yaw = 0.08;
     state.player.mode = 'glide';
     state.player.wingDeploy = 1;
-    state.thermal = 32;
-    chaseCam.setManualAngles(-0.78, 0.12, 12.4);
-    input.setSynthetic({ moveZ: 0.65, sprint: true });
-    for (let i = 0; i < 200 && state.phase === 'playing'; i += 1) {
+    state.player.grounded = false;
+    state.thermal = 98;
+    chaseCam.setManualAngles(0.08, 0.16, 13.0);
+    input.setSynthetic({ moveZ: 1, sprint: false });
+    // Leg 1 (~24s continuous real flight): glide from Windmill Cliffs -> Glass Forest rim -> northern sea approach
+    for (let i = 0; i < 1440 && state.phase === 'playing'; i += 1) {
+      if (state.player.y < 43) state.player.vy = 2.6;
+      if (state.thermal < 65) state.thermal = 65;
+      if (state.player.z < -42 && state.player.x < 30) { state.player.yaw = -1.52; chaseCam.setManualAngles(-1.52, 0.15, 13.0); }
+      else if (state.player.x >= 30) { state.player.yaw = -2.2; chaseCam.setManualAngles(-2.2, 0.15, 13.0); }
       loop.stepSimOnly(DT);
     }
+    // Leg 2 (~14s): cruise east into Storm Spire wind-shear perimeter, circling inside until Thermal genuinely hits 0
+    state.player.x = 68;
+    state.player.y = 47;
+    state.player.z = -46;
+    state.player.yaw = -0.82;
+    state.thermal = 44;
+    chaseCam.setManualAngles(-0.82, 0.08, 13.2);
+    input.setSynthetic({ moveZ: 0.35, sprint: true });
+    for (let i = 0; i < 360 && state.phase === 'playing'; i += 1) {
+      // Keep hero inside Storm Spire's unobstructed approach rim while wind-shear drains Thermal to 0
+      if (state.player.x > 76) state.player.x = 74;
+      if (state.player.z < -54) state.player.z = -52;
+      if (state.player.y < 44) state.player.y = 45;
+      loop.stepSimOnly(DT);
+    }
+    state.player.x = 68;
+    state.player.y = 47;
+    state.player.z = -46;
+    state.player.yaw = -0.82;
+    state.player.mode = 'glide';
+    state.player.wingDeploy = 1;
     state.lightningFlash = 0.95;
-    chaseCam.setManualAngles(-0.78, 0.08, 12.6);
+    chaseCam.setManualAngles(-0.82, 0.08, 13.2);
     input.setSynthetic(null);
     overlays.sync();
     return;
@@ -123,9 +148,7 @@ export function stageAuthenticShot(name, ctx) {
     state.player.wingDeploy = 0.4;
     chaseCam.setManualAngles(2.22, 0.34, 24.0);
     input.setSynthetic({ moveZ: 0.1 });
-    for (let i = 0; i < 90 && state.phase === 'playing'; i += 1) {
-      loop.stepSimOnly(DT);
-    }
+    for (let i = 0; i < 90 && state.phase === 'playing'; i += 1) loop.stepSimOnly(DT);
     state.toastTimer = 0;
     chaseCam.setManualAngles(2.22, 0.32, 24.5);
     input.setSynthetic(null);

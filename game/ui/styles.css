@@ -67,8 +67,9 @@ html, body {
   font-size: 10px; font-weight: 800; letter-spacing: 0.05em; color: #fff;
 }
 .pill-biome { background: var(--accent-emerald); }
-.pill-biome.storm { background: var(--accent-danger); }
+.pill-biome.storm, .pill-danger { background: var(--accent-danger); }
 .pill-mode { background: var(--accent-cyan); }
+.pill-gold { background: var(--accent-gold); }
 .task-label { color: var(--ink-primary); }
 #minimap-panel {
   position: fixed; top: 12px; right: 14px; z-index: 10; padding: 6px;
@@ -108,6 +109,7 @@ html, body {
   fill: none; stroke: #0b9cb0; stroke-width: 7; stroke-linecap: round;
   transform: rotate(-90deg); transform-origin: 42px 42px;
 }
+.ring-fill.overcharge { stroke: #d99b0b; }
 .ring-fill.mid { stroke: #d9820b; }
 .ring-fill.low { stroke: #c9281d; }
 .ring-tick { stroke: #8a3f06; stroke-width: 2.5; transform-origin: 42px 42px; }

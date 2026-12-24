@@ -1,4 +1,4 @@
-// Colossal central Sunspire Tower landmark: stepped pedestal, spiraling buttresses, gilded rings, and astrolabe crown.
+// Colossal central Sunspire Tower landmark: stepped pedestal, spiraling buttresses, gilded rings, and smooth solar orb crown.
 import * as THREE from 'three';
 import { WORLD_CONFIG } from '../core/config.js';
 
@@ -35,21 +35,31 @@ export function createSunspireTower(scene, materials) {
     fin.rotation.set(0, -ang, 0.08); fin.castShadow = true; root.add(fin);
   }
 
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(WORLD_CONFIG.summitRadius + 0.6, 0.75, 8, 24), materials.gildedBrass);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(WORLD_CONFIG.summitRadius + 0.6, 0.75, 10, 28), materials.gildedBrass);
   rim.rotation.x = Math.PI / 2; rim.position.y = WORLD_CONFIG.summitHeight + 0.2; root.add(rim);
 
   const astrolabe = new THREE.Group(); astrolabe.position.y = WORLD_CONFIG.summitHeight + 11.5; root.add(astrolabe);
-  const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(9.5, 0.68, 10, 32), materials.gildedBrass);
-  const ringMid = new THREE.Mesh(new THREE.TorusGeometry(6.8, 0.55, 10, 28), materials.gildedBrass); ringMid.rotation.x = Math.PI / 3;
-  const sunOrb = new THREE.Mesh(new THREE.OctahedronGeometry(3.2, 1), materials.beaconLit);
-  astrolabe.add(ringOuter, ringMid, sunOrb);
+  const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(9.5, 0.68, 12, 36), materials.gildedBrass);
+  const ringMid = new THREE.Mesh(new THREE.TorusGeometry(6.8, 0.55, 12, 32), materials.gildedBrass); ringMid.rotation.x = Math.PI / 3;
+
+  // Smooth high-subdivision luminous solar orb + soft additive Fresnel outer halo
+  const sunOrb = new THREE.Mesh(new THREE.SphereGeometry(3.15, 28, 20), materials.beaconLit);
+  const haloMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `varying vec3 vN,vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: `varying vec3 vN,vV; void main(){ float ndv=max(0.0,dot(normalize(vN+vec3(1e-5)),normalize(vV+vec3(1e-5)))); float g=pow(max(0.0001,ndv),2.1); gl_FragColor=vec4(1.0,0.88,0.48,g*0.62); }`,
+  });
+  const sunHalo = new THREE.Mesh(new THREE.SphereGeometry(5.1, 24, 16), haloMat);
+  astrolabe.add(ringOuter, ringMid, sunOrb, sunHalo);
   add(new THREE.ConeGeometry(1.1, 18, 6), materials.gildedBrass, WORLD_CONFIG.summitHeight + 25, false);
 
   function update(elapsed, litCount) {
     const spd = 0.45 + litCount * 0.28;
     ringOuter.rotation.y = elapsed * spd; ringOuter.rotation.x = Math.sin(elapsed * 0.5) * 0.25;
     ringMid.rotation.z = -elapsed * spd * 1.3; ringMid.rotation.y = elapsed * 0.35;
-    sunOrb.rotation.y = elapsed * 0.9; sunOrb.scale.setScalar(1 + 0.08 * Math.sin(elapsed * 2.6) + litCount * 0.06);
+    const pulse = 1 + 0.06 * Math.sin(elapsed * 2.6) + litCount * 0.04;
+    sunOrb.scale.setScalar(pulse);
+    sunHalo.scale.setScalar(pulse * 1.06);
   }
   return { root, update };
 }

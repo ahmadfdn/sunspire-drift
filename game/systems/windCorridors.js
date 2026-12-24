@@ -52,9 +52,7 @@ export function createWindCorridorsSystem(scene, materials, state, bus, anchorsS
       bridgeGroup.add(ch); chevrons.push({ mesh: ch, baseT: t });
     }
 
-    const updraftShell = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 4.2, 54, 14, 1, true), bridgeMat);
-    updraftShell.position.set(a.x, a.y + 27, a.z);
-    bridgeGroup.add(updraftShell);
+    // Updraft column physics stays active above each lit anchor; visual beam is rendered by soft volumetric anchorPillars.js
     bridges.push({ anchorId: a.id, anchorX: a.x, anchorY: a.y, anchorZ: a.z, curve, group: bridgeGroup, chevrons, unlocked: false });
   }
 
