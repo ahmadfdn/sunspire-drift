@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUNSPIRE DRIFT — Sunlit Archipelago Adventure</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f4c44e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./ui/styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="SUNSPIRE DRIFT 3D open-world adventure viewport"></canvas>
+
+  <div id="storm-vignette" aria-hidden="true"></div>
+
+  <header id="hud-top" aria-label="Navigation compass and mission status">
+    <div id="compass-shell">
+      <div id="compass-track" aria-hidden="true"></div>
+      <div id="compass-caret" aria-hidden="true"></div>
+    </div>
+    <div id="task-strip">
+      <span id="biome-pill" class="pill pill-biome">WINDMILL CLIFFS</span>
+      <span id="task-text" class="task-label">Ignite Wind Anchors 0/3 · Collect Relics 0/4 · Reach Sunspire</span>
+      <span id="mode-pill" class="pill pill-mode">ON FOOT</span>
+    </div>
+  </header>
+
+  <aside id="minimap-panel" aria-label="Archipelago map">
+    <canvas id="minimap-canvas" width="144" height="144"></canvas>
+    <div id="minimap-footer">
+      <span id="coord-readout">W 0 · N 0</span>
+      <button id="btn-open-map" type="button" title="Toggle World Map (M)">MAP [M]</button>
+    </div>
+  </aside>
+
+  <div id="diegetic-anchor" aria-hidden="true">
+    <svg id="thermal-svg" viewBox="0 0 84 84" width="76" height="76">
+      <circle class="ring-backdrop" cx="42" cy="42" r="32"></circle>
+      <circle class="ring-track" cx="42" cy="42" r="32"></circle>
+      <circle id="thermal-arc" class="ring-fill" cx="42" cy="42" r="32"></circle>
+      <line id="anchor-cost-tick" class="ring-tick" x1="42" y1="6" x2="42" y2="15"></line>
+      <text id="thermal-pct" class="ring-value" x="42" y="45" text-anchor="middle">100</text>
+      <text class="ring-unit" x="42" y="57" text-anchor="middle">THERMAL</text>
+    </svg>
+    <div id="context-prompt" class="hidden"></div>
+  </div>
+
+  <div id="telemetry-pill" aria-label="Voyage counters">
+    <div class="stat-cell"><span class="stat-k">ANCHORS</span><strong id="stat-anchors">0/3</strong></div>
+    <div class="stat-cell"><span class="stat-k">RELICS</span><strong id="stat-relics">0/4</strong></div>
+    <div class="stat-cell"><span class="stat-k">ALT</span><strong id="stat-alt">0m</strong></div>
+    <div class="stat-cell"><span class="stat-k">STREAK</span><strong id="stat-streak">0</strong></div>
+  </div>
+
+  <div id="controls-bar" aria-label="Controls hint">
+    <span><kbd>WASD</kbd> Move</span>
+    <span><kbd>Space</kbd> Jump/Glide</span>
+    <span><kbd>E</kbd> Anchor</span>
+    <span><kbd>Q</kbd> Grapple</span>
+    <span><kbd>F</kbd> Skiff</span>
+    <span><kbd>M</kbd> Map</span>
+    <span><kbd>P</kbd> Pause</span>
+  </div>
+
+  <div id="toast-banner" class="hidden" role="status" aria-live="polite"></div>
+
+  <section id="world-map-modal" class="overlay hidden" role="dialog" aria-label="Archipelago World Map">
+    <div class="modal-card map-card">
+      <div class="modal-head">
+        <div>
+          <h2>SUNSPIRE ARCHIPELAGO CHART</h2>
+          <p id="map-subtitle">Choose a route: spend Thermal on Wind Anchors to build permanent sky-bridges, or brave Storm Spire early.</p>
+        </div>
+        <button id="btn-close-map" type="button" class="btn-secondary">Close [M]</button>
+      </div>
+      <canvas id="fullmap-canvas" width="640" height="420"></canvas>
+      <div class="map-legend">
+        <span><i class="dot dot-hero"></i> Explorer</span>
+        <span><i class="dot dot-anchor"></i> Wind Anchor (-35 Thermal)</span>
+        <span><i class="dot dot-lit"></i> Lit Sky-Pillar &amp; Bridge</span>
+        <span><i class="dot dot-relic"></i> Sky Relic</span>
+        <span><i class="dot dot-skiff"></i> Wind Skiff</span>
+        <span><i class="dot dot-summit"></i> Sunspire Summit</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="pause-modal" class="overlay hidden" role="dialog" aria-label="Game Paused">
+    <div class="modal-card narrow-card">
+      <h2>VOYAGE PAUSED</h2>
+      <p class="modal-desc">Plan your route across the archipelago. Igniting a Wind Anchor costs 35 Thermal Charge and permanently opens a golden updraft bridge.</p>
+      <div class="modal-actions">
+        <button id="btn-resume" type="button" class="btn-primary">Resume [Esc]</button>
+        <button id="btn-toggle-motion" type="button" class="btn-secondary">Reduced Motion: OFF</button>
+        <button id="btn-toggle-audio" type="button" class="btn-secondary">Audio: ON</button>
+        <button id="btn-pause-restart" type="button" class="btn-danger">Restart Voyage</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="fail-modal" class="overlay outcome-overlay right-dock hidden" role="dialog" aria-label="Thermal Burnout">
+    <div class="modal-card narrow-card fail-card">
+      <div class="badge-danger">THERMAL BURNOUT</div>
+      <h2 id="fail-title">LOST LIFT IN STORM SPIRE</h2>
+      <p id="fail-cause" class="modal-desc">Thermal Charge reached 0 inside active Storm Spire wind-shear before reaching a safe updraft or cyan ring.</p>
+      <div id="fail-stats" class="reconcile-grid"></div>
+      <div class="modal-actions">
+        <button id="btn-respawn" type="button" class="btn-primary">Respawn at Safe Anchor [R]</button>
+        <button id="btn-fail-restart" type="button" class="btn-secondary">New Voyage</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="victory-modal" class="overlay outcome-overlay left-dock hidden" role="dialog" aria-label="Sunspire Summit Reached">
+    <div class="modal-card narrow-card victory-card">
+      <div class="badge-gold">SUMMIT ASCENDED</div>
+      <h2>SUNSPIRE CROWN AWAKENED</h2>
+      <p id="victory-summary" class="modal-desc">You charted the sunlit archipelago and reached the Astrolabe Summit.</p>
+      <div id="victory-stats" class="reconcile-grid"></div>
+      <div class="modal-actions">
+        <button id="btn-continue" type="button" class="btn-primary">Continue Free-Roam</button>
+        <button id="btn-victory-restart" type="button" class="btn-secondary">New Voyage</button>
+      </div>
+    </div>
+  </section>
+
+  <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
+  <script type="module" src="./core/main.js"></script>
+</body>
+</html>

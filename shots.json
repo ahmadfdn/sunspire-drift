@@ -1,0 +1,6 @@
+[
+  { "name": "01_cover.png", "query": "?shot=cover&seed=42" },
+  { "name": "02_world_shift.png", "query": "?shot=world_shift&seed=42" },
+  { "name": "03_hazard_fail.png", "query": "?shot=hazard_fail&seed=42" },
+  { "name": "04_summit_victory.png", "query": "?shot=summit_victory&seed=42" }
+]
