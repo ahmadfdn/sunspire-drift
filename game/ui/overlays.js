@@ -8,7 +8,7 @@ export function createOverlays(state, _bus, actions) {
   const victorySummaryEl = $('victory-summary'), victoryStatsEl = $('victory-stats');
   [['btn-open-map', 'toggleMap'], ['btn-close-map', 'toggleMap'], ['btn-resume', 'togglePause'], ['btn-toggle-motion', 'toggleReducedMotion'], ['btn-toggle-audio', 'toggleAudio'], ['btn-pause-restart', 'restartVoyage'], ['btn-respawn', 'respawnSafe'], ['btn-fail-restart', 'restartVoyage'], ['btn-continue', 'continueAfterVictory'], ['btn-victory-restart', 'restartVoyage']].forEach(([id, fn]) => $(id).addEventListener('click', () => actions[fn]()));
   function renderReconciledGrid(targetEl) {
-    const items = [['WIND ANCHORS', `${state.ignitedAnchors.size} / 4`], ['SKY RELICS', `${state.collectedRelics.size} / 6`], ['LANDMARKS', `${state.discoveredLandmarks.size} / 5`], ['DISTANCE', `${Math.round(state.distanceTraveled).toLocaleString('en-US')} m`], ['SCORE', state.score.toLocaleString('en-US')], ['TIME', `${Math.floor(state.elapsed / 60)}:${String(Math.floor(state.elapsed % 60)).padStart(2, '0')}`]];
+    const items = [['WIND ANCHORS', `${state.ignitedAnchors.size} / 4`], ['SKY RELICS', `${state.collectedRelics.size} / 6`], ['LANDMARKS', `${state.discoveredLandmarks.size} / 12`], ['DISTANCE', `${Math.round(state.distanceTraveled).toLocaleString('en-US')} m`], ['SCORE', state.score.toLocaleString('en-US')], ['TIME', `${Math.floor(state.elapsed / 60)}:${String(Math.floor(state.elapsed % 60)).padStart(2, '0')}`]];
     targetEl.replaceChildren();
     for (const [label, val] of items) {
       const cell = document.createElement('div'); cell.className = 'reconcile-item';

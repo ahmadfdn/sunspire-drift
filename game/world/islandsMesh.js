@@ -1,24 +1,38 @@
-// Multi-biome archipelago terrain mesh and stylized animated ocean with depth gradient, wave ripples, shimmer & shoreline foam.
+// Slope-shaded multi-biome archipelago terrain (160x160 striated cliffs, lush tops, beaches) + stylized animated sea shader.
 import * as THREE from 'three';
 import { PALETTE, WORLD_CONFIG } from '../core/config.js';
 import { sampleIslandElevation } from './terrain.js';
 export function createIslandsMesh(scene, materials, seed = WORLD_CONFIG.defaultSeed) {
-  const size = WORLD_CONFIG.radius * 2.15, geo = new THREE.PlaneGeometry(size, size, 128, 128); geo.rotateX(-Math.PI / 2);
-  const pos = geo.attributes.position, colors = new Float32Array(pos.count * 3);
-  const cSand = new THREE.Color(0xf2d18c), cCliff = new THREE.Color(PALETTE.sandstone), cDark = new THREE.Color(PALETTE.sandstoneDark);
-  const cGrass = new THREE.Color(PALETTE.grassBright), cGlass = new THREE.Color(0x2ebda7), cStorm = new THREE.Color(0x4a4562), cTemple = new THREE.Color(0xe5b25b), tmp = new THREE.Color();
-  for (let i = 0; i < pos.count; i += 1) {
-    const x = pos.getX(i), z = pos.getZ(i), s = sampleIslandElevation(x, z, seed), h = s.height; pos.setY(i, h);
-    const bId = s.biome ? s.biome.id : 'sea';
-    if (h < 1.3) tmp.copy(cSand);
-    else if (bId === 'windmill') tmp.copy(cCliff).lerp(cGrass, Math.max(0, Math.min(1, (h - 11.5) / 7.5)));
-    else if (bId === 'glass') tmp.copy(cCliff).lerp(cGlass, Math.max(0, Math.min(1, (h - 13.0) / 8.5)));
-    else if (bId === 'storm') tmp.copy(cDark).lerp(cStorm, Math.max(0, Math.min(1, (h - 8.5) / 11.0)));
-    else if (bId === 'temple') tmp.copy(cDark).lerp(cTemple, Math.max(0, Math.min(1, (h - 10.0) / 8.0)));
-    else tmp.copy(cCliff).lerp(cGrass, Math.max(0, Math.min(1, (h - 9.0) / 6.0)) * 0.55);
+  const size = WORLD_CONFIG.radius * 2.15, geo = new THREE.PlaneGeometry(size, size, 160, 160); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, nCount = pos.count, bIds = new Array(nCount), heights = new Float32Array(nCount);
+  for (let i = 0; i < nCount; i += 1) {
+    const s = sampleIslandElevation(pos.getX(i), pos.getZ(i), seed);
+    pos.setY(i, s.height); heights[i] = s.height; bIds[i] = s.biome ? s.biome.id : 'sea';
+  }
+  geo.computeVertexNormals();
+  const norm = geo.attributes.normal, colors = new Float32Array(nCount * 3);
+  const cSand = new THREE.Color(0xf5dc9c), cCliff = new THREE.Color(0xd28d47), cCliffDark = new THREE.Color(0x9b5b2a);
+  const cGrass = new THREE.Color(0x47b34a), cMeadow = new THREE.Color(0x74cc54), cGlass = new THREE.Color(0x28c7b0);
+  const cStormRock = new THREE.Color(0x3a3452), cStormTop = new THREE.Color(0x574d78), cTemple = new THREE.Color(0xeabf62), tmp = new THREE.Color(), topCol = new THREE.Color();
+  for (let i = 0; i < nCount; i += 1) {
+    const h = heights[i], bId = bIds[i], ny = Math.max(0, norm.getY(i));
+    const strata = 0.5 + 0.5 * Math.sin(h * 1.45 + pos.getX(i) * 0.04);
+    const flatMask = Math.max(0, Math.min(1, (ny - 0.72) / 0.22));
+    if (h < 2.2) tmp.copy(cSand).lerp(cCliff, Math.max(0, (h - 0.8) / 1.4) * (1 - flatMask * 0.5));
+    else if (bId === 'storm') {
+      tmp.copy(cStormRock).lerp(cStormTop, flatMask * 0.85 + strata * 0.15);
+    } else {
+      tmp.copy(cCliffDark).lerp(cCliff, 0.45 + strata * 0.55);
+      if (bId === 'windmill') topCol.copy(cGrass).lerp(cMeadow, Math.max(0, Math.min(1, (h - 14) / 10)));
+      else if (bId === 'glass') topCol.copy(cGlass);
+      else if (bId === 'temple') topCol.copy(cTemple);
+      else topCol.copy(cGrass).lerp(cTemple, 0.45);
+      const topAmt = flatMask * Math.max(0, Math.min(1, (h - 6.5) / 5.5));
+      tmp.lerp(topCol, topAmt);
+    }
     colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3)); geo.computeVertexNormals();
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const terrainMesh = new THREE.Mesh(geo, materials.terrain); terrainMesh.receiveShadow = terrainMesh.castShadow = true; terrainMesh.name = 'archipelagoTerrain'; scene.add(terrainMesh);
   const seaUniforms = {
     uTime: { value: 0 }, uShallow: { value: new THREE.Color(0x36dfd8) }, uMid: { value: new THREE.Color(0x139ab6) },

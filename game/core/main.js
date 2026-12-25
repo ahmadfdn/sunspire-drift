@@ -1,4 +1,4 @@
-// SUNSPIRE DRIFT entry module: wires renderer, world biomes, hero traversal, systems, VFX, audio, and HUD.
+// SUNSPIRE DRIFT v4 entry: renderer, biomes, roads/landmarks, Wayfarers/Sky-Mantas, traversal, VFX, audio & HUD.
 import * as THREE from 'three';
 import { WORLD_CONFIG } from './config.js';
 import { createEventBus } from './events.js';
@@ -11,6 +11,8 @@ import { createSunspireTower } from '../world/sunspireTower.js';
 import { createWindmillBiome } from '../world/windmillBiome.js';
 import { createGlassForestBiome } from '../world/glassForestBiome.js';
 import { createStormAndTempleBiomes } from '../world/stormAndTempleBiomes.js';
+import { createRoadsAndLandmarks, NAMED_LANDMARKS } from '../world/roadsAndLandmarks.js';
+import { createWayfarersAndWildlife } from '../world/wayfarersAndWildlife.js';
 import { createHeroModel } from '../player/heroModel.js';
 import { createWindSkiff } from '../player/windSkiff.js';
 import { createInputController } from '../player/inputController.js';
@@ -32,68 +34,65 @@ import { createMinimapCanvas } from '../ui/minimapCanvas.js';
 import { createThermalRing } from '../ui/thermalRing.js';
 import { createOverlays } from '../ui/overlays.js';
 function bootSunspireDrift() {
-  const params = new URLSearchParams(window.location.search), seed = Number(params.get('seed')) || WORLD_CONFIG.defaultSeed, shotName = params.get('shot');
-  const canvas = document.getElementById('game-canvas');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: Boolean(shotName) });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(window.innerWidth, window.innerHeight, false);
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(56, window.innerWidth / Math.max(1, window.innerHeight), 0.35, 920);
-  const bus = createEventBus(), store = createGameState(seed), { state } = store;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) state.reducedMotion = true;
-  const materials = createMaterialKit(seed), vfxAtlas = createVfxTextureAtlas(), sky = createSkyAndLighting(scene, seed);
-  const islands = createIslandsMesh(scene, materials, seed), tower = createSunspireTower(scene, materials);
-  const windmills = createWindmillBiome(scene, materials, seed), glassForest = createGlassForestBiome(scene, materials, seed), stormTemple = createStormAndTempleBiomes(scene, materials, seed);
-  const hero = createHeroModel(scene, materials), skiff = createWindSkiff(scene, materials), input = createInputController(canvas, state, bus);
-  const anchors = createWindAnchorsSystem(scene, materials, state, bus), corridors = createWindCorridorsSystem(scene, materials, state, bus, anchors);
-  const relics = createRelicsAndGrappleSystem(scene, materials, state, bus), storm = createStormHazardSystem(state, bus), quests = createQuestDirector(state, bus, anchors, relics);
-  const movement = createMovementPhysics(state, bus, corridors, relics, anchors), chaseCam = createChaseCamera(camera, state), audio = createAudioEngine(state, bus);
-  const windVfx = createWindAndTrailsVfx(scene, vfxAtlas, state, bus), pillarVfx = createAnchorPillarsVfx(scene, vfxAtlas, anchors), stormVfx = createStormVfx(scene, vfxAtlas, state, bus);
-  const compass = createCompassBar(anchors, relics, state), minimap = createMinimapCanvas(anchors, relics, state), thermalRing = createThermalRing(camera, state, anchors, relics);
+  const q = new URLSearchParams(window.location.search), seed = Number(q.get('seed')) || WORLD_CONFIG.defaultSeed, shot = q.get('shot');
+  const cv = document.getElementById('game-canvas'), ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: Boolean(shot) });
+  ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); ren.setSize(window.innerWidth, window.innerHeight, false);
+  ren.outputColorSpace = THREE.SRGBColorSpace; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.08; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(56, window.innerWidth / Math.max(1, window.innerHeight), 0.35, 920);
+  const bus = createEventBus(), store = createGameState(seed), { state: st } = store;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) st.reducedMotion = true;
+  const mat = createMaterialKit(seed), vfxA = createVfxTextureAtlas(), sky = createSkyAndLighting(sc, seed);
+  const isl = createIslandsMesh(sc, mat, seed), twr = createSunspireTower(sc, mat);
+  const wm = createWindmillBiome(sc, mat, seed), gf = createGlassForestBiome(sc, mat, seed), stmT = createStormAndTempleBiomes(sc, mat, seed);
+  const rds = createRoadsAndLandmarks(sc, mat, seed), wfr = createWayfarersAndWildlife(sc, mat, st, bus);
+  const hero = createHeroModel(sc, mat), skf = createWindSkiff(sc, mat), inp = createInputController(cv, st, bus);
+  const anc = createWindAnchorsSystem(sc, mat, st, bus), cor = createWindCorridorsSystem(sc, mat, st, bus, anc);
+  const rel = createRelicsAndGrappleSystem(sc, mat, st, bus), stm = createStormHazardSystem(st, bus), qst = createQuestDirector(st, bus, anc);
+  const mov = createMovementPhysics(st, bus, cor, rel, anc), cCam = createChaseCamera(cam, st), aud = createAudioEngine(st, bus);
+  const wVfx = createWindAndTrailsVfx(sc, vfxA, st, bus), pVfx = createAnchorPillarsVfx(sc, vfxA, anc), sVfx = createStormVfx(sc, vfxA, st, bus);
+  const cmp = createCompassBar(anc, rel, st), map = createMinimapCanvas(anc, rel, st), tRing = createThermalRing(cam, st, anc, rel, wfr);
   let loop;
-  const actions = {
-    togglePause() { state.phase = state.phase === 'playing' ? 'paused' : state.phase === 'paused' ? 'playing' : state.phase; overlays.sync(); },
-    toggleMap() { if (state.phase !== 'playing') return; state.mapOpen = !state.mapOpen; if (state.mapOpen) minimap.renderFullMap(); overlays.sync(); },
-    toggleReducedMotion() { state.reducedMotion = !state.reducedMotion; overlays.sync(); },
-    toggleAudio() { state.audioMuted = !state.audioMuted; audio.setMuted(state.audioMuted); overlays.sync(); },
-    respawnSafe() { storm.respawnAtSafeAnchor(); overlays.sync(); },
-    continueAfterVictory() { state.freeRoamAfterVictory = true; state.phase = 'playing'; overlays.sync(); },
-    restartVoyage() { store.reset(state.seed); anchors.resetVisuals(); corridors.resetVisuals(); relics.resetVisuals(); pillarVfx.resetVisuals(); windVfx.reset(); chaseCam.snapToPlayer(); overlays.sync(); },
+  const act = {
+    togglePause() { st.phase = st.phase === 'playing' ? 'paused' : st.phase === 'paused' ? 'playing' : st.phase; ovl.sync(); },
+    toggleMap() { if (st.phase !== 'playing') return; st.mapOpen = !st.mapOpen; if (st.mapOpen) map.renderFullMap(); ovl.sync(); },
+    toggleReducedMotion() { st.reducedMotion = !st.reducedMotion; ovl.sync(); },
+    toggleAudio() { st.audioMuted = !st.audioMuted; aud.setMuted(st.audioMuted); ovl.sync(); },
+    respawnSafe() { stm.respawnAtSafeAnchor(); ovl.sync(); },
+    continueAfterVictory() { st.freeRoamAfterVictory = true; st.phase = 'playing'; ovl.sync(); },
+    restartVoyage() { store.reset(st.seed); anc.resetVisuals(); cor.resetVisuals(); rel.resetVisuals(); wfr.resetVisuals(); pVfx.resetVisuals(); wVfx.reset(); cCam.snapToPlayer(); ovl.sync(); },
   };
-  const overlays = createOverlays(state, bus, actions); input.bindActions(actions);
-  bus.on('anchorIgnited', (e) => { if (!state.reducedMotion) { loop.triggerHitstop(75, 0.08); chaseCam.addTrauma(0.42); chaseCam.punchFov(5.5); } pillarVfx.activatePillar(e.anchorId); corridors.unlockForAnchor(e.anchorId); overlays.showToast(`${e.name} IGNITED — Golden Sky-Bridge Opened`); });
-  bus.on('ringBoost', () => { if (!state.reducedMotion) { chaseCam.punchFov(6.5); chaseCam.addTrauma(0.14); } });
-  bus.on('relicCollected', (e) => { if (!state.reducedMotion) { chaseCam.addTrauma(0.24); chaseCam.punchFov(4.0); } overlays.showToast(`SKY RELIC CLAIMED — ${e.name} (${state.collectedRelics.size}/6)`); });
-  bus.on('thermalDepleted', () => { if (!state.reducedMotion) { loop.triggerHitstop(85, 0.05); chaseCam.addTrauma(0.65); } overlays.sync(); });
-  bus.on('summitReached', () => { if (!state.reducedMotion) { chaseCam.addTrauma(0.3); chaseCam.punchFov(5.0); } overlays.sync(); });
+  const ovl = createOverlays(st, bus, act); inp.bindActions(act);
+  bus.on('anchorIgnited', (e) => { if (!st.reducedMotion) { loop.triggerHitstop(75, 0.08); cCam.addTrauma(0.42); cCam.punchFov(5.5); } pVfx.activatePillar(e.anchorId); cor.unlockForAnchor(e.anchorId); ovl.showToast(`${e.name} IGNITED — Golden Sky-Bridge Opened`); });
+  bus.on('wayfarerSpoken', (e) => ovl.showToast(`${e.name}: ${e.tip}`));
+  bus.on('landmarkDiscovered', (e) => ovl.showToast(`LANDMARK DISCOVERED — ${e.name} (${st.discoveredLandmarks.size}/12)`));
+  bus.on('ringBoost', () => { if (!st.reducedMotion) { cCam.punchFov(6.5); cCam.addTrauma(0.14); } });
+  bus.on('relicCollected', (e) => { if (!st.reducedMotion) { cCam.addTrauma(0.24); cCam.punchFov(4.0); } ovl.showToast(`SKY RELIC CLAIMED — ${e.name} (${st.collectedRelics.size}/6)`); });
+  bus.on('thermalDepleted', () => { if (!st.reducedMotion) { loop.triggerHitstop(85, 0.05); cCam.addTrauma(0.65); } ovl.sync(); });
+  bus.on('summitReached', () => { if (!st.reducedMotion) { cCam.addTrauma(0.3); cCam.punchFov(5.0); } ovl.sync(); });
   function onSimStep(dt) {
-    if (state.phase !== 'playing' || state.mapOpen) return;
-    state.elapsed += dt; if (state.toastTimer > 0) state.toastTimer = Math.max(0, state.toastTimer - dt);
-    const frameInput = input.sample(); movement.step(dt, frameInput, chaseCam.getYaw());
-    anchors.step(dt, frameInput.interactPressed); corridors.step(dt); relics.step(dt); storm.step(dt); quests.step(dt); audio.update(dt);
+    if (st.phase !== 'playing' || st.mapOpen) return;
+    st.elapsed += dt; if (st.toastTimer > 0) st.toastTimer = Math.max(0, st.toastTimer - dt);
+    const fi = inp.sample(); mov.step(dt, fi, cCam.getYaw()); anc.step(dt, fi.interactPressed); wfr.step(dt, fi.interactPressed); cor.step(dt); rel.step(dt); stm.step(dt); qst.step(dt); aud.update(dt);
   }
-  function onRenderStep(realDt, simDt) {
-    const activeDt = state.phase === 'playing' ? simDt : 0;
-    sky.update(realDt, state.elapsed); islands.update(state.elapsed); tower.update(state.elapsed, state.ignitedAnchors.size);
-    windmills.update(state.elapsed); glassForest.update(state.elapsed); stormTemple.update(state.elapsed); hero.update(realDt, state);
-    const activeGrapple = state.player.mode === 'grapple' && state.player.grappleTargetId ? relics.getGrappleById(state.player.grappleTargetId) : null;
-    hero.setGrappleBeam(Boolean(activeGrapple), activeGrapple); skiff.update(realDt, state);
-    anchors.updateVisuals(state.elapsed); corridors.updateVisuals(state.elapsed); relics.updateVisuals(state.elapsed);
-    windVfx.update(realDt, activeDt, hero, skiff); pillarVfx.update(realDt, state.elapsed); stormVfx.update(realDt, state.elapsed);
-    chaseCam.update(realDt, input.consumeLookDelta()); renderer.render(scene, camera);
-    compass.update(chaseCam.getYaw()); minimap.update(); thermalRing.update(hero); overlays.updateFrame();
+  function onRenderStep(rDt, sDt) {
+    const aDt = st.phase === 'playing' ? sDt : 0;
+    sky.update(rDt, st.elapsed); isl.update(st.elapsed); twr.update(st.elapsed, st.ignitedAnchors.size); wm.update(st.elapsed); gf.update(st.elapsed); stmT.update(st.elapsed); rds.update(st.elapsed); wfr.update(st.elapsed); hero.update(rDt, st);
+    const ag = st.player.mode === 'grapple' && st.player.grappleTargetId ? rel.getGrappleById(st.player.grappleTargetId) : null;
+    hero.setGrappleBeam(Boolean(ag), ag); skf.update(rDt, st); anc.updateVisuals(st.elapsed); cor.updateVisuals(st.elapsed); rel.updateVisuals(st.elapsed);
+    wVfx.update(rDt, aDt, hero, skf); pVfx.update(rDt, st.elapsed); sVfx.update(rDt, st.elapsed); cCam.update(rDt, inp.consumeLookDelta()); ren.render(sc, cam);
+    cmp.update(cCam.getYaw()); map.update(); tRing.update(hero); ovl.updateFrame();
   }
-  loop = createGameLoop({ onSimStep, onRenderStep, getRendererInfo: () => renderer.info });
-  window.addEventListener('resize', () => { camera.aspect = Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight); camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight, false); });
-  chaseCam.snapToPlayer(); overlays.sync();
+  loop = createGameLoop({ onSimStep, onRenderStep, getRendererInfo: () => ren.info });
+  window.addEventListener('resize', () => { cam.aspect = Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight); cam.updateProjectionMatrix(); ren.setSize(window.innerWidth, window.innerHeight, false); });
+  cCam.snapToPlayer(); ovl.sync();
   window.__SUNSPIRE__ = {
     getState: () => store.snapshot(), getDiagnostics: () => loop.getDiagnostics(),
-    getWorldInfo: () => ({ anchors: anchors.list(), relics: relics.list(), rings: corridors.ringCount(), grapplePerches: relics.grappleCount() }),
-    setInput: (o) => input.setSynthetic(o), setCameraAngles: (y, p, d) => chaseCam.setManualAngles(y, p, d),
+    getWorldInfo: () => ({ anchors: anc.list(), relics: rel.list(), landmarks: NAMED_LANDMARKS, wayfarers: wfr.list(), rings: cor.ringCount(), grapplePerches: rel.grappleCount() }),
+    setInput: (o) => inp.setSynthetic(o), setCameraAngles: (y, p, d) => cCam.setManualAngles(y, p, d),
     stepFrames: (n) => { for (let i = 0; i < n; i += 1) loop.stepDeterministic(WORLD_CONFIG.fixedStep); },
-    triggerAction: (n) => { if (actions[n]) actions[n](); },
-    stageShot: (n) => stageAuthenticShot(n, { state, store, loop, input, chaseCam, anchors, corridors, relics, storm, quests, overlays }),
+    triggerAction: (n) => { if (act[n]) act[n](); },
+    stageShot: (n) => stageAuthenticShot(n, { state: st, store, loop, input: inp, chaseCam: cCam, anchors: anc, corridors: cor, relics: rel, storm: stm, quests: qst, overlays: ovl }),
   };
-  if (shotName) { window.__SUNSPIRE__.stageShot(shotName); onRenderStep(1 / 60, 0); } else loop.start();
+  if (shot) { window.__SUNSPIRE__.stageShot(shot); onRenderStep(1 / 60, 0); } else loop.start();
 }
 bootSunspireDrift();

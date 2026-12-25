@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/ahmadfdn/sunspire-drift/rank.svg)](https://make.fun/c/best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/ahmadfdn/sunspire-drift/reward.svg)](https://make.fun/c/best-open-world-game-20261224-0000)
 
-An original 3D sunlit open-world traversal adventure built for [make.fun — Make the best open world game](https://make.fun/c/best-open-world-game-20261224-0000).
+An original 3D sunlit open-world traversal adventure built for [make.fun — Make the best open world game](https://make.fun/bounty/best-open-world-game-20261224-0000).
 
 ## Gameplay & Signature Mechanic
 Explore a seamless 3D sunlit archipelago across four distinct biomes (**Windmill Cliffs**, **Glass Forest**, **Storm Spire**, **Sun Temple Ruins**) surrounding the colossal central **Sunspire Tower**:
