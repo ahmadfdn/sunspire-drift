@@ -2,54 +2,34 @@
 import * as THREE from 'three';
 import { PALETTE } from '../core/config.js';
 import { createSeededRandom } from '../core/random.js';
-
 function makeTex(size, drawFn, rx = 1, ry = 1) {
-  const c = document.createElement('canvas'); c.width = size; c.height = size;
-  drawFn(c.getContext('2d'), size);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
+  const c = document.createElement('canvas'); c.width = size; c.height = size; drawFn(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-
 export function createMaterialKit(seed = 42) {
   const rng = createSeededRandom(seed + 701);
   const sandstoneTex = makeTex(256, (ctx, s) => {
     ctx.fillStyle = '#d8a158'; ctx.fillRect(0, 0, s, s);
-    for (let y = 0; y < s; y += 8) {
-      const sh = Math.floor((rng() - 0.5) * 26);
-      ctx.fillStyle = `rgb(${214 + sh},${158 + Math.floor(sh * 0.8)},${84 + Math.floor(sh * 0.6)})`;
-      ctx.fillRect(0, y, s, 6 + rng() * 5);
-    }
+    for (let y = 0; y < s; y += 8) { const sh = Math.floor((rng() - 0.5) * 26); ctx.fillStyle = `rgb(${214 + sh},${158 + Math.floor(sh * 0.8)},${84 + Math.floor(sh * 0.6)})`; ctx.fillRect(0, y, s, 6 + rng() * 5); }
     ctx.strokeStyle = 'rgba(110,66,30,0.24)'; ctx.lineWidth = 2;
-    for (let i = 0; i < 36; i += 1) {
-      const y = rng() * s; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y + (rng() - 0.5) * 6); ctx.stroke();
-    }
+    for (let i = 0; i < 36; i += 1) { const y = rng() * s; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y + (rng() - 0.5) * 6); ctx.stroke(); }
   }, 6, 6);
-
   const grassTex = makeTex(256, (ctx, s) => {
     ctx.fillStyle = '#4ea84c'; ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 380; i += 1) {
-      ctx.fillStyle = rng() > 0.45 ? 'rgba(118,206,90,0.42)' : 'rgba(42,114,52,0.36)';
-      ctx.fillRect(rng() * s, rng() * s, 2 + rng() * 4, 5 + rng() * 8);
-    }
+    for (let i = 0; i < 380; i += 1) { ctx.fillStyle = rng() > 0.45 ? 'rgba(118,206,90,0.42)' : 'rgba(42,114,52,0.36)'; ctx.fillRect(rng() * s, rng() * s, 2 + rng() * 4, 5 + rng() * 8); }
   }, 12, 12);
-
   const templeTex = makeTex(256, (ctx, s) => {
-    ctx.fillStyle = '#e4b760'; ctx.fillRect(0, 0, s, s);
-    ctx.strokeStyle = 'rgba(125,76,22,0.42)'; ctx.lineWidth = 3;
+    ctx.fillStyle = '#e4b760'; ctx.fillRect(0, 0, s, s); ctx.strokeStyle = 'rgba(125,76,22,0.42)'; ctx.lineWidth = 3;
     for (let i = 0; i <= s; i += 32) ctx.strokeRect(4, i, s - 8, 28);
     ctx.strokeStyle = 'rgba(255,240,180,0.45)'; ctx.lineWidth = 2;
     for (let i = 16; i < s; i += 64) { ctx.beginPath(); ctx.arc(s * 0.5, i, 12, 0, Math.PI * 2); ctx.stroke(); }
   }, 3, 3);
-
   const sailTex = makeTex(128, (ctx, s) => {
-    ctx.fillStyle = '#f8efd7'; ctx.fillRect(0, 0, s, s);
-    ctx.strokeStyle = 'rgba(164,112,54,0.38)'; ctx.lineWidth = 2;
+    ctx.fillStyle = '#f8efd7'; ctx.fillRect(0, 0, s, s); ctx.strokeStyle = 'rgba(164,112,54,0.38)'; ctx.lineWidth = 2;
     for (let i = 0; i < s; i += 16) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(s, i); ctx.moveTo(i, 0); ctx.lineTo(i, s); ctx.stroke(); }
     ctx.fillStyle = 'rgba(217,138,44,0.25)'; ctx.fillRect(0, s * 0.42, s, 14 + rng() * 4);
   });
-
   const std = (o) => new THREE.MeshStandardMaterial(o);
   return {
     textures: { sandstoneTex, grassTex, templeTex, sailTex },

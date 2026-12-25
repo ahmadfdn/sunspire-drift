@@ -14,8 +14,9 @@ export function createSunspireTower(scene, materials) {
   add(new THREE.CylinderGeometry(14.5, 18.5, 10, 12), materials.templeStone, 21);
   add(new THREE.CylinderGeometry(6.8, 12.2, 48, 12), materials.templeStone, 49);
   add(new THREE.CylinderGeometry(18.2, 16.5, 2.4, 16), materials.sandstone, 43.2);
-  add(new THREE.CylinderGeometry(3.4, 4.2, 58, 10), materials.glassCrystal, 48, false);
+  add(new THREE.CylinderGeometry(3.4, 4.2, 52, 10), materials.glassCrystal, 47.6, false);
   add(new THREE.CylinderGeometry(WORLD_CONFIG.summitRadius + 1.2, 9.6, 3.2, 16), materials.templeStone, WORLD_CONFIG.summitHeight - 1.6);
+  add(new THREE.CylinderGeometry(4.2, 4.6, 0.2, 16), materials.glassCrystal, WORLD_CONFIG.summitHeight + 0.02, false);
 
   const rampInst = new THREE.InstancedMesh(new THREE.BoxGeometry(5.5, 1.4, 4.4), materials.sandstone, 34);
   const dummy = new THREE.Object3D();

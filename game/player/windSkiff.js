@@ -1,4 +1,4 @@
-// Rideable Solar Wind-Skiff vehicle: sculpted twin-hull hover skiff with bold crimson-gold wind-sail & cyan hover wake.
+// Rideable Solar Wind-Skiff: sculpted twin-hull hover skiff with bold wind-sail & soft animated water-ripple aura (no hard circle).
 import * as THREE from 'three';
 
 export function createWindSkiff(scene, materials) {
@@ -20,7 +20,6 @@ export function createWindSkiff(scene, materials) {
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 4.9, 8), materials.gildedBrass);
   mast.position.set(0, 2.95, -0.7); mast.rotation.x = 0.14;
 
-  // Sweeping cream-and-crimson curved wind-sail clearly legible at 256px thumbnail scale
   const sailShape = new THREE.Shape();
   sailShape.moveTo(0, 0); sailShape.quadraticCurveTo(2.3, 1.8, 0.15, 4.3); sailShape.lineTo(-0.25, 0.15); sailShape.closePath();
   const sail = new THREE.Mesh(new THREE.ShapeGeometry(sailShape), materials.windmillSail);
@@ -29,12 +28,30 @@ export function createWindSkiff(scene, materials) {
   const pennant = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 2.2), materials.heroScarf);
   pennant.position.set(0, 5.2, 0.45);
 
-  const glowRing = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.95, 20), materials.windRing);
-  glowRing.rotation.x = -Math.PI / 2; glowRing.position.set(0, 0.14, 0.1);
-
-  const wakeL = new THREE.Object3D(); wakeL.position.set(-1.15, 0.22, 2.6);
-  const wakeR = new THREE.Object3D(); wakeR.position.set(1.15, 0.22, 2.6);
-  root.add(leftHull, rightHull, leftProw, rightProw, deck, trimBar, mast, sail, pennant, glowRing, wakeL, wakeR);
+  // Soft shader-feathered water ripple rings replacing the hard static circle disk
+  const rippleUniforms = { uTime: { value: 0 }, uSpeed: { value: 0 } };
+  const rippleMat = new THREE.ShaderMaterial({
+    uniforms: rippleUniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `
+      uniform float uTime, uSpeed; varying vec2 vUv;
+      void main() {
+        vec2 p = (vUv - 0.5) * 2.0;
+        p.x *= 1.15;
+        float r = length(p);
+        float ring1 = exp(-pow((r - fract(uTime * 0.55) * 0.85) * 11.0, 2.0));
+        float ring2 = exp(-pow((r - fract(uTime * 0.55 + 0.5) * 0.85) * 11.0, 2.0));
+        float softEdge = (1.0 - smoothstep(0.52, 0.96, r)) * smoothstep(0.18, 0.36, r);
+        float a = (ring1 + ring2) * softEdge * (0.34 - min(0.14, uSpeed * 0.004));
+        gl_FragColor = vec4(0.86, 0.99, 1.0, clamp(a, 0.0, 0.42));
+      }
+    `,
+  });
+  const ripplePlane = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 8.8), rippleMat);
+  ripplePlane.rotation.x = -Math.PI / 2; ripplePlane.position.set(0, -0.2, 0.2);
+  const wakeL = new THREE.Object3D(); wakeL.position.set(-1.25, -0.18, 2.3);
+  const wakeR = new THREE.Object3D(); wakeR.position.set(1.25, -0.18, 2.3);
+  root.add(leftHull, rightHull, leftProw, rightProw, deck, trimBar, mast, sail, pennant, ripplePlane, wakeL, wakeR);
 
   const tmpWL = new THREE.Vector3(), tmpWR = new THREE.Vector3();
 
@@ -45,7 +62,8 @@ export function createWindSkiff(scene, materials) {
     root.rotation.z = s.occupied ? -state.player.bank * 0.45 : Math.sin(state.elapsed * 1.9) * 0.04;
     sail.rotation.y = Math.PI / 2 + Math.sin(state.elapsed * 3.8) * 0.09;
     pennant.rotation.y = Math.sin(state.elapsed * 6.0) * 0.22;
-    glowRing.scale.setScalar(0.95 + Math.min(0.45, Math.abs(s.speed) * 0.012));
+    rippleUniforms.uTime.value = state.elapsed;
+    rippleUniforms.uSpeed.value = Math.abs(s.speed);
   }
 
   function getWakePoints() {
