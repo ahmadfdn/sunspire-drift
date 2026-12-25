@@ -21,9 +21,9 @@ export function createWindCorridorsSystem(scene, materials, state, bus, anchorsS
   const anchorList = anchorsSystem.list();
   for (let i = 0; i < anchorList.length; i += 1) {
     const a = anchorList[i], start = new THREE.Vector3(a.x, a.y + 8, a.z), end = new THREE.Vector3(a.bridgeTo.x, a.bridgeTo.y, a.bridgeTo.z);
-    const mid = start.clone().lerp(end, 0.5); mid.y += 14; const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+    const mid = start.clone().lerp(end, 0.5); mid.y += 10; const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
     const bridgeGroup = new THREE.Group(); bridgeGroup.visible = false; root.add(bridgeGroup);
-    bridgeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 1.35, 8, false), bridgeMat));
+    bridgeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 1.02, 8, false), bridgeMat));
     const chevrons = [];
     for (let k = 1; k <= 6; k += 1) {
       const t = k / 7, pt = curve.getPoint(t), tang = curve.getTangent(t);

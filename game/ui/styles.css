@@ -10,7 +10,9 @@
 .compass-tick{color:var(--mut);font-size:11px}.compass-tick.cardinal{color:var(--ink);font-size:12px;font-weight:800}
 .compass-marker{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;color:#fff}
 .compass-marker.summit{background:#b86f09}.compass-marker.anchor{background:#c75b0a}.compass-marker.anchor-lit{background:var(--em)}.compass-marker.relic{background:#7b35b8}
-#compass-caret{position:absolute;top:0;left:50%;width:2px;height:100%;background:var(--dng);transform:translateX(-50%)}
+#compass-caret{position:absolute;inset:0 auto 0 50%;width:10px;transform:translateX(-50%);pointer-events:none}
+#compass-caret::before,#compass-caret::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-left:4px solid transparent;border-right:4px solid transparent}
+#compass-caret::before{top:0;border-top:5px solid var(--dng)}#compass-caret::after{bottom:0;border-bottom:5px solid var(--dng)}
 #task-strip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--bd);box-shadow:var(--sh);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.05em;color:#fff}
 .pill-biome{background:var(--em)}.pill-biome.storm,.pill-danger{background:var(--dng)}.pill-mode{background:var(--cyn)}.pill-gold{background:var(--gld)}.task-label{color:var(--ink)}

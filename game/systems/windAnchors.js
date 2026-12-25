@@ -4,9 +4,9 @@ import { THERMAL_CONFIG } from '../core/config.js';
 import { sampleIslandElevation } from '../world/terrain.js';
 export const ANCHOR_DEFS = Object.freeze([
   { id: 'anchor-windmill', name: 'Windmill Anchor', biomeId: 'windmill', x: -66, z: 48, bridgeTo: { x: -88, y: 38, z: -56 }, unlocksLabel: 'Glass Forest Sky-Bridge' },
-  { id: 'anchor-glass', name: 'Prism Anchor', biomeId: 'glass', x: -88, z: -58, bridgeTo: { x: -9.0, y: 74.0, z: -7.2 }, unlocksLabel: 'Sunspire NW Crown Bridge' },
-  { id: 'anchor-temple', name: 'Solar Altar Anchor', biomeId: 'temple', x: 84, z: 58, bridgeTo: { x: 9.0, y: 74.0, z: 7.2 }, unlocksLabel: 'Sunspire SE Crown Bridge' },
-  { id: 'anchor-storm', name: 'Tempest Anchor', biomeId: 'storm', x: 86, z: -54, bridgeTo: { x: 9.0, y: 74.0, z: -7.2 }, unlocksLabel: 'Storm Calmed & NE Crown Bridge' },
+  { id: 'anchor-glass', name: 'Prism Anchor', biomeId: 'glass', x: -88, z: -58, bridgeTo: { x: -8.6, y: 71.6, z: -6.9 }, unlocksLabel: 'Sunspire NW Crown Bridge' },
+  { id: 'anchor-temple', name: 'Solar Altar Anchor', biomeId: 'temple', x: 84, z: 58, bridgeTo: { x: 8.6, y: 71.6, z: 6.9 }, unlocksLabel: 'Sunspire SE Crown Bridge' },
+  { id: 'anchor-storm', name: 'Tempest Anchor', biomeId: 'storm', x: 86, z: -54, bridgeTo: { x: 8.6, y: 71.6, z: -6.9 }, unlocksLabel: 'Storm Calmed & NE Crown Bridge' },
 ]);
 export function createWindAnchorsSystem(scene, materials, state, bus) {
   const root = new THREE.Group(); root.name = 'windAnchors'; scene.add(root);

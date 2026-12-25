@@ -3,6 +3,7 @@ export function createOverlays(state, _bus, actions) {
   const $ = (id) => document.getElementById(id);
   const mapModal = $('world-map-modal'), pauseModal = $('pause-modal'), failModal = $('fail-modal'), victoryModal = $('victory-modal');
   const toastEl = $('toast-banner'), controlsBar = $('controls-bar'), srEl = $('sr-status');
+  const hudTop = $('hud-top'), telemetryPill = $('telemetry-pill');
   const btnMotion = $('btn-toggle-motion'), btnAudio = $('btn-toggle-audio');
   const failTitleEl = $('fail-title'), failCauseEl = $('fail-cause'), failStatsEl = $('fail-stats');
   const victorySummaryEl = $('victory-summary'), victoryStatsEl = $('victory-stats');
@@ -19,9 +20,11 @@ export function createOverlays(state, _bus, actions) {
   }
   function showToast(msg) { state.toastMessage = msg; state.toastTimer = 3.2; srEl.textContent = msg; }
   function sync() {
+    const isOutcome = state.phase === 'failed' || state.phase === 'victory';
     mapModal.classList.toggle('hidden', !state.mapOpen); pauseModal.classList.toggle('hidden', state.phase !== 'paused');
     failModal.classList.toggle('hidden', state.phase !== 'failed'); victoryModal.classList.toggle('hidden', state.phase !== 'victory');
     controlsBar.classList.toggle('hidden', state.phase !== 'playing' || state.mapOpen);
+    hudTop.classList.toggle('hidden', isOutcome); telemetryPill.classList.toggle('hidden', isOutcome);
     btnMotion.textContent = `Reduced Motion: ${state.reducedMotion ? 'ON' : 'OFF'}`;
     btnAudio.textContent = `Audio: ${state.audioMuted ? 'MUTED' : 'ON'}`;
     if (state.phase === 'failed') {
