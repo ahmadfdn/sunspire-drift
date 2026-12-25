@@ -105,7 +105,7 @@ function bootSunspireDrift() {
   bus.on('ringBoost', () => { if (!state.reducedMotion) { chaseCam.punchFov(6.5); chaseCam.addTrauma(0.14); } });
   bus.on('relicCollected', (e) => {
     if (!state.reducedMotion) { chaseCam.addTrauma(0.24); chaseCam.punchFov(4.0); }
-    overlays.showToast(`SKY RELIC CLAIMED — ${e.name} (${state.collectedRelics.size}/4)`);
+    overlays.showToast(`SKY RELIC CLAIMED — ${e.name} (${state.collectedRelics.size}/6)`);
   });
   bus.on('thermalDepleted', () => { if (!state.reducedMotion) { loop.triggerHitstop(85, 0.05); chaseCam.addTrauma(0.65); } overlays.sync(); });
   bus.on('summitReached', () => { if (!state.reducedMotion) { chaseCam.addTrauma(0.3); chaseCam.punchFov(5.0); } overlays.sync(); });
@@ -130,7 +130,7 @@ function bootSunspireDrift() {
     hero.setGrappleBeam(Boolean(activeGrapple), activeGrapple);
     skiff.update(realDt, state);
     anchors.updateVisuals(state.elapsed); corridors.updateVisuals(state.elapsed); relics.updateVisuals(state.elapsed);
-    windVfx.update(realDt, activeDt, hero); pillarVfx.update(realDt, state.elapsed); stormVfx.update(realDt, state.elapsed);
+    windVfx.update(realDt, activeDt, hero, skiff); pillarVfx.update(realDt, state.elapsed); stormVfx.update(realDt, state.elapsed);
     chaseCam.update(realDt, input.consumeLookDelta());
     renderer.render(scene, camera);
     compass.update(chaseCam.getYaw()); minimap.update(); thermalRing.update(hero); overlays.updateFrame();

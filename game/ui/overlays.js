@@ -20,8 +20,8 @@ export function createOverlays(state, _bus, actions) {
 
   function renderReconciledGrid(targetEl) {
     const items = [
-      ['WIND ANCHORS', `${state.ignitedAnchors.size} / 3`], ['SKY RELICS', `${state.collectedRelics.size} / 4`],
-      ['WIND RINGS', state.ringsPassed.toLocaleString('en-US')], ['DISTANCE', `${Math.round(state.distanceTraveled).toLocaleString('en-US')} m`],
+      ['WIND ANCHORS', `${state.ignitedAnchors.size} / 4`], ['SKY RELICS', `${state.collectedRelics.size} / 6`],
+      ['LANDMARKS', `${state.discoveredLandmarks.size} / 5`], ['DISTANCE', `${Math.round(state.distanceTraveled).toLocaleString('en-US')} m`],
       ['SCORE', state.score.toLocaleString('en-US')], ['TIME', `${Math.floor(state.elapsed / 60)}:${String(Math.floor(state.elapsed % 60)).padStart(2, '0')}`],
     ];
     targetEl.replaceChildren();
@@ -50,7 +50,7 @@ export function createOverlays(state, _bus, actions) {
       renderReconciledGrid(failStatsEl);
       srEl.textContent = `${failTitleEl.textContent}. ${failCauseEl.textContent}`;
     } else if (state.phase === 'victory') {
-      victorySummaryEl.textContent = `All ${state.ignitedAnchors.size}/3 biome sky-pillars illuminate the archipelago below from Sunspire Summit. Continue free-roaming or start a new voyage.`;
+      victorySummaryEl.textContent = `All ${state.ignitedAnchors.size}/4 biome sky-pillars illuminate the calmed archipelago below from Sunspire Summit. Continue free-roaming or start a new voyage.`;
       renderReconciledGrid(victoryStatsEl);
       srEl.textContent = 'Sunspire Summit reached.';
     }

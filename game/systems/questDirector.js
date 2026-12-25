@@ -1,78 +1,46 @@
-// Authoritative quest & milestone director: tracks active route waypoint, biome progress, and Summit Victory.
-
+// Authoritative quest & discovery director: tracks active route waypoint, 5 landmarks, 4 Anchors, 6 Relics, and Summit Victory.
 import { WORLD_CONFIG } from '../core/config.js';
+import { BIOMES } from '../world/biomes.js';
 
-export function createQuestDirector(state, bus, anchors, relics) {
+export function createQuestDirector(state, bus, anchors) {
   function computeRouteTarget() {
-    const p = state.player;
-    const anchorList = anchors.list();
-    let nearestUnlit = null;
-    let bestADist = Infinity;
-    for (let i = 0; i < anchorList.length; i += 1) {
-      const a = anchorList[i];
-      if (a.lit) continue;
-      const d = Math.hypot(p.x - a.x, p.z - a.z);
-      if (d < bestADist) {
-        bestADist = d;
-        nearestUnlit = a;
-      }
+    const p = state.player, list = anchors.list();
+    let nearest = null, bestD = Infinity;
+    for (let i = 0; i < list.length; i += 1) {
+      if (list[i].lit) continue;
+      const d = Math.hypot(p.x - list[i].x, p.z - list[i].z);
+      if (d < bestD) { bestD = d; nearest = list[i]; }
     }
-    if (nearestUnlit) {
-      return { kind: 'anchor', label: nearestUnlit.name, x: nearestUnlit.x, y: nearestUnlit.y + 4, z: nearestUnlit.z };
-    }
-
-    // Once all 3 Wind Anchors are lit, guide explorer straight to the Sunspire Summit
-    return {
-      kind: 'summit',
-      label: 'Sunspire Summit',
-      x: 0,
-      y: WORLD_CONFIG.summitHeight + 2,
-      z: 0,
-    };
+    if (nearest) return { kind: 'anchor', label: nearest.name, x: nearest.x, y: nearest.y + 4, z: nearest.z };
+    return { kind: 'summit', label: 'Sunspire Summit', x: 0, y: WORLD_CONFIG.summitHeight + 2, z: 0 };
   }
 
   function step(_dt) {
+    const p = state.player;
     state.activeRouteTarget = computeRouteTarget();
-
-    // Check Sunspire Summit victory condition
+    for (let i = 0; i < BIOMES.length; i += 1) {
+      const b = BIOMES[i];
+      if (!state.discoveredLandmarks.has(b.id) && Math.hypot(p.x - b.cx, p.z - b.cz) <= b.radius + 12) {
+        state.discoveredLandmarks.add(b.id);
+        state.score += 200;
+        bus.emit('landmarkDiscovered', { id: b.id, name: b.name });
+      }
+    }
     if (!state.freeRoamAfterVictory && state.phase === 'playing') {
-      const p = state.player;
-      const r = Math.hypot(p.x, p.z);
-      if (r <= WORLD_CONFIG.summitRadius + 1.5 && p.y >= WORLD_CONFIG.summitHeight - 2.0) {
+      if (Math.hypot(p.x, p.z) <= WORLD_CONFIG.summitRadius + 1.5 && p.y >= WORLD_CONFIG.summitHeight - 2.0) {
         state.phase = 'victory';
         state.score += 1500 + state.ignitedAnchors.size * 300 + state.collectedRelics.size * 250;
-        bus.emit('summitReached', {
-          anchors: state.ignitedAnchors.size,
-          relics: state.collectedRelics.size,
-          elapsed: state.elapsed,
-          score: state.score,
-        });
+        bus.emit('summitReached', { anchors: state.ignitedAnchors.size, relics: state.collectedRelics.size, elapsed: state.elapsed, score: state.score });
       }
     }
   }
 
   function getTaskSummary() {
-    const aCount = state.ignitedAnchors.size;
-    const rCount = state.collectedRelics.size;
-    if (state.freeRoamAfterVictory) {
-      return `Free-Roam · Anchors ${aCount}/3 · Relics ${rCount}/4`;
-    }
-    if (aCount < 3) {
-      return `Ignite Wind Anchors (${aCount}/3) · Relics (${rCount}/4) · Ascend Sunspire`;
-    }
-    return `All Anchors Lit (3/3) · Relics (${rCount}/4) · Ride Beam to Sunspire Summit`;
+    const a = state.ignitedAnchors.size, r = state.collectedRelics.size, l = state.discoveredLandmarks.size;
+    if (state.freeRoamAfterVictory) return `Free-Roam · Anchors ${a}/4 · Relics ${r}/6 · Landmarks ${l}/5`;
+    if (a < 4) return `Ignite Wind Anchors (${a}/4) · Relics (${r}/6) · Ascend Sunspire`;
+    return `All Anchors Lit (4/4) · Relics (${r}/6) · Ride Beam to Sunspire Summit`;
   }
 
-  function getMilestoneMetrics() {
-    return {
-      anchors: `${state.ignitedAnchors.size} / 3`,
-      relics: `${state.collectedRelics.size} / 4`,
-      rings: state.ringsPassed.toLocaleString('en-US'),
-      distance: `${Math.round(state.distanceTraveled).toLocaleString('en-US')} m`,
-      score: state.score.toLocaleString('en-US'),
-      time: `${Math.floor(state.elapsed / 60)}:${String(Math.floor(state.elapsed % 60)).padStart(2, '0')}`,
-    };
-  }
-
-  return { step, getTaskSummary, getMilestoneMetrics };
+  return { step, getTaskSummary };
 }

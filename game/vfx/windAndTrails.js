@@ -1,11 +1,9 @@
-// Zero-allocation glider wingtip ribbon trails, sunlit atmospheric wind motes, and ring-boost burst sparks.
+// Zero-allocation glider wingtip trails, Wind-Skiff turquoise sea-wake ribbons, wind motes, and burst sparks.
 import * as THREE from 'three';
 
-const TRAIL_SEGS = 24;
-const SPARK_POOL = 36;
-const MOTE_COUNT = 90;
+const TRAIL_SEGS = 24, SPARK_POOL = 36, MOTE_COUNT = 90;
 
-function createWingRibbon(scene, colorHex) {
+function createRibbon(scene, colorHex, width = 0.24) {
   const geo = new THREE.BufferGeometry();
   const attr = new THREE.BufferAttribute(new Float32Array(TRAIL_SEGS * 6), 3);
   attr.setUsage(THREE.DynamicDrawUsage);
@@ -13,23 +11,21 @@ function createWingRibbon(scene, colorHex) {
   const idx = [];
   for (let i = 0; i < TRAIL_SEGS - 1; i += 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   geo.setIndex(idx);
-  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
-  mesh.frustumCulled = false;
-  scene.add(mesh);
-
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  mesh.frustumCulled = false; scene.add(mesh);
   const hist = Array.from({ length: TRAIL_SEGS }, () => new THREE.Vector3());
   let init = false;
   function reset() { init = false; mesh.visible = false; }
-  function push(pt, active) {
+  function push(pt, active, flatXZ = false) {
     mesh.visible = active;
     if (!active) { init = false; return; }
     if (!init) { for (let i = 0; i < TRAIL_SEGS; i += 1) hist[i].copy(pt); init = true; }
     else { for (let i = TRAIL_SEGS - 1; i > 0; i -= 1) hist[i].copy(hist[i - 1]); hist[0].copy(pt); }
     const arr = attr.array;
     for (let i = 0; i < TRAIL_SEGS; i += 1) {
-      const w = (1 - i / TRAIL_SEGS) * 0.24, p = hist[i], b = i * 6;
-      arr[b] = p.x; arr[b + 1] = p.y + w; arr[b + 2] = p.z;
-      arr[b + 3] = p.x; arr[b + 4] = p.y - w; arr[b + 5] = p.z;
+      const w = (1 - i / TRAIL_SEGS) * width, p = hist[i], b = i * 6;
+      if (flatXZ) { arr[b] = p.x - w; arr[b + 1] = p.y; arr[b + 2] = p.z; arr[b + 3] = p.x + w; arr[b + 4] = p.y; arr[b + 5] = p.z; }
+      else { arr[b] = p.x; arr[b + 1] = p.y + w; arr[b + 2] = p.z; arr[b + 3] = p.x; arr[b + 4] = p.y - w; arr[b + 5] = p.z; }
     }
     attr.needsUpdate = true;
   }
@@ -37,8 +33,9 @@ function createWingRibbon(scene, colorHex) {
 }
 
 export function createWindAndTrailsVfx(scene, vfxAtlas, state, bus) {
-  const leftRibbon = createWingRibbon(scene, 0x9ef8ff);
-  const rightRibbon = createWingRibbon(scene, 0x9ef8ff);
+  const leftWing = createRibbon(scene, 0x9ef8ff, 0.24), rightWing = createRibbon(scene, 0x9ef8ff, 0.24);
+  const wakeL = createRibbon(scene, 0xd8feff, 0.65), wakeR = createRibbon(scene, 0xd8feff, 0.65);
+
   const sparkInst = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.42, 0), new THREE.MeshBasicMaterial({ color: 0xfff08a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }), SPARK_POOL);
   sparkInst.frustumCulled = false; scene.add(sparkInst);
   const sparks = Array.from({ length: SPARK_POOL }, () => ({ x: 0, y: -999, z: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.6 }));
@@ -61,10 +58,15 @@ export function createWindAndTrailsVfx(scene, vfxAtlas, state, bus) {
   const motes = Array.from({ length: MOTE_COUNT }, (_, i) => ({ ox: ((i * 37) % 80) - 40, oy: ((i * 19) % 34) - 8, oz: ((i * 53) % 80) - 40, phase: i * 0.61 }));
   const dummy = new THREE.Object3D();
 
-  function update(realDt, _simDt, hero) {
+  function update(realDt, _simDt, hero, skiff) {
     const gliding = state.player.mode === 'glide' || state.player.mode === 'grapple';
     const tips = hero.getWingTips();
-    leftRibbon.push(tips.left, gliding); rightRibbon.push(tips.right, gliding);
+    leftWing.push(tips.left, gliding, false); rightWing.push(tips.right, gliding, false);
+    const skiffMoving = state.skiff.occupied && Math.abs(state.skiff.speed) > 4;
+    if (skiff) {
+      const wp = skiff.getWakePoints();
+      wakeL.push(wp.left, skiffMoving, true); wakeR.push(wp.right, skiffMoving, true);
+    }
 
     for (let i = 0; i < SPARK_POOL; i += 1) {
       const s = sparks[i];
@@ -86,6 +88,6 @@ export function createWindAndTrailsVfx(scene, vfxAtlas, state, bus) {
     moteInst.instanceMatrix.needsUpdate = true;
   }
 
-  function reset() { leftRibbon.reset(); rightRibbon.reset(); for (let i = 0; i < SPARK_POOL; i += 1) sparks[i].life = 0; }
+  function reset() { leftWing.reset(); rightWing.reset(); wakeL.reset(); wakeR.reset(); for (let i = 0; i < SPARK_POOL; i += 1) sparks[i].life = 0; }
   return { update, reset };
 }

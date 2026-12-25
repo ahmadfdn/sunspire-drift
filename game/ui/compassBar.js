@@ -113,12 +113,12 @@ export function createCompassBar(anchorsSystem, relicsSystem, state) {
     const rCount = state.collectedRelics.size;
     if (state.phase === 'victory') taskEl.textContent = 'SUNSPIRE AWAKENED';
     else if (state.phase === 'failed') taskEl.textContent = 'THERMAL BURNOUT — RESPAWN READY';
-    else if (aCount < 3) taskEl.textContent = `Ignite Wind Anchors ${aCount}/3 · Relics ${rCount}/4 · Ascend Sunspire`;
-    else if (state.freeRoamAfterVictory) taskEl.textContent = `Sunspire Awakened · Free-Roam (${rCount}/4 Relics)`;
-    else taskEl.textContent = 'All Anchors Lit (3/3) · Ride Golden Beam to Sunspire Summit';
+    else if (aCount < 4) taskEl.textContent = `Ignite Wind Anchors ${aCount}/4 · Relics ${rCount}/6 · Ascend Sunspire`;
+    else if (state.freeRoamAfterVictory) taskEl.textContent = `Sunspire Awakened · Free-Roam (${rCount}/6 Relics)`;
+    else taskEl.textContent = 'All Anchors Lit (4/4) · Ride Golden Beam to Sunspire Summit';
 
-    statAnchors.textContent = `${aCount}/3`;
-    statRelics.textContent = `${rCount}/4`;
+    statAnchors.textContent = `${aCount}/4`;
+    statRelics.textContent = `${rCount}/6`;
     statAlt.textContent = `${Math.max(0, Math.round(p.y)).toLocaleString('en-US')}m`;
     statStreak.textContent = state.ringStreak.toLocaleString('en-US');
   }

@@ -1,4 +1,4 @@
-// Authoritative simulation state for SUNSPIRE DRIFT.
+// Authoritative simulation state for SUNSPIRE DRIFT v3.
 import { THERMAL_CONFIG, WORLD_CONFIG } from './config.js';
 import { createSeededRandom } from './random.js';
 
@@ -15,11 +15,12 @@ export function createGameState(seed = WORLD_CONFIG.defaultSeed) {
       coyoteTimer: 0, jumpBufferTimer: 0, walkCycle: 0, wingDeploy: 0,
       grappleTargetId: null, grappleTimer: 0, onUpdraft: false,
     },
-    skiff: { x: -74, y: 1.6, z: 66, yaw: -0.82, speed: 0, occupied: false },
+    skiff: { x: -64, y: 1.2, z: 62, yaw: -0.45, speed: 0, occupied: false },
     thermal: THERMAL_CONFIG.baseMax, maxThermal: THERMAL_CONFIG.baseMax,
     ringStreak: 0, ringsPassed: 0, stormExposure: 0, stormShearX: 0, stormShearZ: 0, lightningFlash: 0,
     biomeId: 'windmill', biomeName: 'Windmill Cliffs',
-    ignitedAnchors: new Set(), collectedRelics: new Set(), passedRingTimers: new Map(),
+    ignitedAnchors: new Set(), collectedRelics: new Set(), discoveredLandmarks: new Set(['windmill']),
+    passedRingTimers: new Map(),
     respawnPoint: { ...SPAWN_POSE, label: 'Windmill Cliffs Overlook' },
     failTitle: '', failCause: '', failCount: 0,
     nearestAnchorId: null, nearestAnchorDist: Infinity, canIgniteAnchor: false,
@@ -37,12 +38,13 @@ export function createGameState(seed = WORLD_CONFIG.defaultSeed) {
       coyoteTimer: 0, jumpBufferTimer: 0, walkCycle: 0, wingDeploy: 0,
       grappleTargetId: null, grappleTimer: 0, onUpdraft: false,
     });
-    Object.assign(state.skiff, { x: -74, y: 1.6, z: 66, yaw: -0.82, speed: 0, occupied: false });
+    Object.assign(state.skiff, { x: -64, y: 1.2, z: 62, yaw: -0.45, speed: 0, occupied: false });
     state.thermal = THERMAL_CONFIG.baseMax; state.maxThermal = THERMAL_CONFIG.baseMax;
     state.ringStreak = 0; state.ringsPassed = 0; state.stormExposure = 0;
     state.stormShearX = 0; state.stormShearZ = 0; state.lightningFlash = 0;
     state.biomeId = 'windmill'; state.biomeName = 'Windmill Cliffs';
     state.ignitedAnchors.clear(); state.collectedRelics.clear(); state.passedRingTimers.clear();
+    state.discoveredLandmarks.clear(); state.discoveredLandmarks.add('windmill');
     state.respawnPoint = { ...SPAWN_POSE, label: 'Windmill Cliffs Overlook' };
     state.failTitle = ''; state.failCause = ''; state.failCount = 0;
     state.toastMessage = ''; state.toastTimer = 0;
@@ -55,6 +57,7 @@ export function createGameState(seed = WORLD_CONFIG.defaultSeed) {
       position: { x: Number(state.player.x.toFixed(2)), y: Number(state.player.y.toFixed(2)), z: Number(state.player.z.toFixed(2)) },
       thermal: Number(state.thermal.toFixed(1)), maxThermal: state.maxThermal,
       anchorsIgnited: [...state.ignitedAnchors], relicsCollected: [...state.collectedRelics],
+      landmarksDiscovered: [...state.discoveredLandmarks],
       ringsPassed: state.ringsPassed, ringStreak: state.ringStreak,
       distanceTraveled: Math.round(state.distanceTraveled), score: state.score,
       failCount: state.failCount, failCause: state.failCause,
