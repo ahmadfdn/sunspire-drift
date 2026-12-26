@@ -1,4 +1,4 @@
-// Deterministic real-simulation runner for authentic v5 captures (?shot=cover|world_shift|onfoot_chart|hazard_fail|summit_victory).
+// Deterministic real-sim presets (?shot=cover|world_shift|onfoot_chart|hazard_fail|summit_victory).
 import { WORLD_CONFIG } from '../core/config.js';
 import { NAMED_LANDMARKS } from '../world/roadsAndLandmarks.js';
 import { sampleIslandElevation } from '../world/terrain.js';
@@ -47,17 +47,17 @@ export function stageAuthenticShot(name, ctx) {
     chaseCam.setManualAngles(0.42, 0.13, 15.8);
   } else if (name === 'onfoot_chart') {
     igniteById(ctx, 'anchor-windmill');
-    const gy = sampleIslandElevation(-83.5, 70.5, state.seed).height;
-    Object.assign(state.player, { x: -83.5, y: gy, z: 70.5, yaw: -0.92, mode: 'foot', wingDeploy: 0, grounded: true });
+    const gy = sampleIslandElevation(-82.8, 69.2, state.seed).height;
+    Object.assign(state.player, { x: -82.8, y: gy, z: 69.2, yaw: -1.25, mode: 'foot', wingDeploy: 0, grounded: true });
     Object.assign(state, { thermal: 88, elapsed: 42.4, distanceTraveled: 218 });
-    chaseCam.setManualAngles(-1.12, 0.16, 11.8);
+    chaseCam.setManualAngles(-1.26, 0.15, 9.6);
     input.setSynthetic({ interactPressed: true });
     runSimSteps(loop, 8, 4);
     state.mapOpen = true;
     state.toastMessage = 'Harbor Keeper Sera: Follow the golden sky-bridge to Glass Forest, or sail the Wind-Skiff [F]!';
     state.toastTimer = 3.0;
     minimap?.renderFullMap();
-    chaseCam.setManualAngles(-1.12, 0.14, 11.8);
+    chaseCam.setManualAngles(-1.26, 0.14, 9.6);
   } else if (name === 'hazard_fail') {
     Object.assign(state.player, { x: 68, y: 47, z: -46, yaw: -0.82, mode: 'glide', wingDeploy: 1, grounded: false });
     Object.assign(state, { thermal: 42, elapsed: 24.5, distanceTraveled: 562 });

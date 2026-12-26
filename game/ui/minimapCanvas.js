@@ -1,4 +1,4 @@
-// World-matched cartographic minimap + full Archipelago Route Chart baked directly from terrain.js heightfield.
+// Cartographic minimap + full Archipelago Chart baked from terrain.js.
 import { BIOMES } from '../world/biomes.js';
 import { sampleIslandElevation } from '../world/terrain.js';
 
@@ -96,10 +96,11 @@ export function createMinimapCanvas(anchorsSystem, relicsSystem, state) {
       ctx.fillStyle = 'rgba(30,22,16,0.78)'; ctx.fillRect(w * 0.5 - 8, 2, 16, 12);
       ctx.fillStyle = '#fff9e6'; ctx.font = '800 9px "Segoe UI",sans-serif'; ctx.fillText('N', w * 0.5, 11);
     } else {
-      ctx.font = '800 12.5px "Segoe UI",sans-serif';
+      ctx.font = '800 12px "Segoe UI",sans-serif';
+      const lblOff = { glass: -44, storm: -44, sunspire: 24, windmill: 48, temple: 48 };
       for (const b of BIOMES) {
-        const pt = toMap(b.cx, b.cz, w, h); const yOff = b.id === 'sunspire' ? 21 : 25;
-        ctx.fillStyle = 'rgba(20,16,12,0.84)'; ctx.fillRect(pt.x - 66, pt.y + yOff - 13, 132, 18);
+        const pt = toMap(b.cx, b.cz, w, h); const yOff = lblOff[b.id] ?? 32;
+        ctx.fillStyle = 'rgba(20,16,12,0.86)'; ctx.fillRect(pt.x - 62, pt.y + yOff - 12, 124, 17);
         ctx.fillStyle = '#fff9e6'; ctx.fillText(b.name.toUpperCase(), pt.x, pt.y + yOff);
       }
     }

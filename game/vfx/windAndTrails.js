@@ -1,4 +1,4 @@
-// Zero-allocation glider trails, feathered Wind-Skiff V-wake, sea-foam spray, wind motes & spark bursts.
+// Zero-alloc glider trails, Wind-Skiff V-wake, sea-foam spray, motes & sparks.
 import * as THREE from 'three';
 
 const TRAIL_SEGS = 24;

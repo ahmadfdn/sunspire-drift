@@ -1,4 +1,4 @@
-// SUNSPIRE DRIFT v5 entry: headline open-world mechanics front-loaded for clear load-order architecture.
+// Entry: headline open-world mechanics front-loaded in ES load order.
 import * as THREE from 'three';
 import { createWindAnchorsSystem } from '../systems/windAnchors.js';
 import { createWindCorridorsSystem } from '../systems/windCorridors.js';

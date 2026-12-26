@@ -1,4 +1,4 @@
-// Slope-shaded 160x160 multi-biome archipelago terrain + stylized animated coastal sea shader.
+// Slope-shaded 160x160 terrain + animated coastal sea shader.
 import * as THREE from 'three';
 import { WORLD_CONFIG } from '../core/config.js';
 import { sampleIslandElevation } from './terrain.js';
@@ -31,8 +31,9 @@ vec3 n=normalize(vec3((w1-w3)*0.14,1.0,(w2+w4)*0.14));
 vec3 v=normalize(cameraPosition-vWorldPos+vec3(1e-5)),h=normalize(uSunDir+v+vec3(1e-5));
 col+=vec3(1.0,0.96,0.82)*pow(max(0.0001,dot(n,h)),36.0)*0.55;
 col=mix(col,vec3(0.68,0.92,0.99),pow(max(0.0001,1.0-max(0.0,dot(n,v))),3.0)*0.34);
-col=mix(col,vec3(0.61,0.86,0.95),smoothstep(260.0,620.0,length(p)));
-gl_FragColor=vec4(col,0.96);
+float r=length(p);
+col=mix(col,vec3(0.612,0.886,0.973),smoothstep(220.0,520.0,r));
+gl_FragColor=vec4(col,0.96*(1.0-smoothstep(460.0,700.0,r)));
 }`;
 
 export function createIslandsMesh(scene, mats, seed = WORLD_CONFIG.defaultSeed) {
@@ -82,7 +83,7 @@ export function createIslandsMesh(scene, mats, seed = WORLD_CONFIG.defaultSeed) 
     uTime: { value: 0 }, uShallow: { value: c(0x36dfd8) }, uMid: { value: c(0x139ab6) },
     uDeep: { value: c(0x0a5d8a) }, uFoam: { value: c(0xeefdff) }, uSunDir: { value: new THREE.Vector3(-0.48, 0.65, 0.58).normalize() },
   };
-  const seaGeo = new THREE.PlaneGeometry(1400, 1400, 48, 48);
+  const seaGeo = new THREE.PlaneGeometry(1600, 1600, 48, 48);
   seaGeo.rotateX(-Math.PI / 2);
   const seaMesh = new THREE.Mesh(seaGeo, new THREE.ShaderMaterial({ uniforms: seaUniforms, transparent: true, vertexShader: SEA_VERT, fragmentShader: SEA_FRAG }));
   seaMesh.position.y = WORLD_CONFIG.seaLevel;

@@ -1,4 +1,4 @@
-// Windmill Cliffs biome: slatted timber windmills, gallery lighthouse, cottage, multi-cluster trees & soaring gulls.
+// Windmill Cliffs: timber windmills, lighthouse, cottage, multi-cluster trees & gulls.
 import * as THREE from 'three';
 import { createSeededRandom } from '../core/random.js';
 import { sampleIslandElevation } from './terrain.js';

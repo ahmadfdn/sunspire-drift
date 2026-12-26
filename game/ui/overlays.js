@@ -1,4 +1,4 @@
-// Non-leaking state overlays (Side-Docked World Chart, Pause, Thermal Burnout Failure, Summit Victory) & toasts.
+// State overlays (World Chart, Pause, Burnout Failure, Summit Victory) & toasts.
 export function createOverlays(state, _bus, actions) {
   const $ = (id) => document.getElementById(id);
   const toastEl = $('toast-banner'); const srEl = $('sr-status');
