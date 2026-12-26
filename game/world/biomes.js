@@ -1,16 +1,17 @@
-// Declarative biome definitions and archipelago geometry descriptors shared by terrain, landmarks, and maps.
+// Declarative biome definitions and causeway descriptors shared by terrain, landmarks, and maps.
 export const BIOMES = Object.freeze([
-  { id: 'sunspire', name: 'Sunspire Isle', cx: 0, cz: 0, radius: 38, baseElevation: 15, colorHex: '#e0b35c', mapFill: '#e6be6c', accent: '#ffd15c', hazard: false },
-  { id: 'windmill', name: 'Windmill Cliffs', cx: -92, cz: 72, radius: 54, baseElevation: 21, colorHex: '#4ca94b', mapFill: '#5bb456', accent: '#f4c44e', hazard: false },
-  { id: 'glass', name: 'Glass Forest', cx: -102, cz: -74, radius: 50, baseElevation: 25, colorHex: '#25b59c', mapFill: '#33c3aa', accent: '#42f5ef', hazard: false },
-  { id: 'storm', name: 'Storm Spire', cx: 104, cz: -72, radius: 52, baseElevation: 31, colorHex: '#4b4563', mapFill: '#5a5275', accent: '#ff6438', hazard: true },
-  { id: 'temple', name: 'Sun Temple Ruins', cx: 96, cz: 74, radius: 50, baseElevation: 20, colorHex: '#d99e4e', mapFill: '#dfb062', accent: '#ffae2b', hazard: false },
-]);
+  ['sunspire', 'Sunspire Isle', 0, 0, 38, 15],
+  ['windmill', 'Windmill Cliffs', -92, 72, 54, 21],
+  ['glass', 'Glass Forest', -102, -74, 50, 25],
+  ['storm', 'Storm Spire', 104, -72, 52, 31],
+  ['temple', 'Sun Temple Ruins', 96, 74, 50, 20],
+].map(([id, name, cx, cz, radius, baseElevation]) => ({ id, name, cx, cz, radius, baseElevation })));
 
 export const CAUSEWAYS = Object.freeze([
-  { ax: -52, az: 42, bx: -26, bz: 20, width: 9.5, height: 3.4 }, { ax: 52, az: 44, bx: 24, bz: 20, width: 9.0, height: 3.4 },
-  { ax: -62, az: -42, bx: -24, bz: -18, width: 8.5, height: 3.2 }, { ax: 60, az: -40, bx: 24, bz: -18, width: 8.5, height: 3.2 },
-  { ax: -96, az: 24, bx: -100, bz: -26, width: 8.0, height: 2.8 }, { ax: 96, az: 26, bx: 100, bz: -24, width: 8.0, height: 2.8 },
-]);
+  [-52, 42, -26, 20, 9.5, 3.4], [52, 44, 24, 20, 9.0, 3.4], [-62, -42, -24, -18, 8.5, 3.2],
+  [60, -40, 24, -18, 8.5, 3.2], [-96, 24, -100, -26, 8.0, 2.8], [96, 26, 100, -24, 8.0, 2.8],
+].map(([ax, az, bx, bz, width, height]) => ({ ax, az, bx, bz, width, height })));
 
-export function getBiomeById(id) { return BIOMES.find((b) => b.id === id) || BIOMES[0]; }
+export function getBiomeById(id) {
+  return BIOMES.find((b) => b.id === id) || BIOMES[0];
+}

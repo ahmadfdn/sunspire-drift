@@ -1,51 +1,124 @@
-// World-matched cartographic minimap + full Archipelago Chart baked directly from terrain.js heightfield & biomes.
+// World-matched cartographic minimap + full Archipelago Route Chart baked directly from terrain.js heightfield.
 import { BIOMES } from '../world/biomes.js';
 import { sampleIslandElevation } from '../world/terrain.js';
-const EXT = 185;
-function bake(w, h, seed) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data;
+
+const MAP_EXTENT = 185;
+const BIOME_RGB = { windmill: [76, 176, 78], glass: [36, 196, 176], storm: [94, 78, 128], temple: [230, 178, 92], sunspire: [236, 194, 104] };
+
+function bakeArchipelagoChart(w, h, seed) {
+  const off = document.createElement('canvas');
+  off.width = w; off.height = h;
+  const ctx = off.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const d = img.data;
+
   for (let py = 0; py < h; py += 1) {
-    const wz = ((py / h) * 2 - 1) * EXT;
+    const wz = ((py / h) * 2 - 1) * MAP_EXTENT;
     for (let px = 0; px < w; px += 1) {
-      const s = sampleIslandElevation(((px / w) * 2 - 1) * EXT, wz, seed), i = (py * w + px) * 4;
-      let r = 16, g = 118, b = 152;
+      const s = sampleIslandElevation(((px / w) * 2 - 1) * MAP_EXTENT, wz, seed);
+      const i = (py * w + px) * 4;
+      let rgb = [14, 112, 148];
       if (s.height > 0.2) {
-        const id = s.biome ? s.biome.id : 'sunspire';
-        if (s.height < 2.2) [r, g, b] = [240, 212, 146];
-        else if (id === 'windmill') [r, g, b] = [82, 172, 78];
-        else if (id === 'glass') [r, g, b] = [38, 190, 172];
-        else if (id === 'storm') [r, g, b] = [92, 78, 122];
-        else if (id === 'temple') [r, g, b] = [226, 174, 90];
-        else [r, g, b] = [234, 192, 104];
-        if (Math.floor(s.height) % 6 === 0) { r = Math.max(0, r - 20); g = Math.max(0, g - 20); b = Math.max(0, b - 20); }
-      } else if (s.height > -0.6) [r, g, b] = [42, 62, 72];
-      else if (s.height > -3.2) [r, g, b] = [44, 190, 204];
-      d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255;
+        const b = s.height < 2.2 ? [242, 216, 152] : (BIOME_RGB[s.biome?.id] || BIOME_RGB.sunspire);
+        const sh = Math.floor(s.height) % 6 === 0 ? -20 : 0;
+        rgb = [Math.max(0, b[0] + sh), Math.max(0, b[1] + sh), Math.max(0, b[2] + sh)];
+      } else if (s.height > -0.6) rgb = [38, 58, 68];
+      else if (s.height > -3.2) rgb = [46, 196, 210];
+      d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = 255;
     }
   }
-  x.putImageData(im, 0, 0); x.strokeStyle = 'rgba(255,250,232,0.14)'; x.lineWidth = 1;
-  for (let k = 1; k < 4; k += 1) { const gx = (w * k) / 4, gy = (h * k) / 4; x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, h); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke(); }
-  return c;
-}
-export function createMinimapCanvas(ancS, relS, st) {
-  const mC = document.getElementById('minimap-canvas'), mX = mC.getContext('2d'), fC = document.getElementById('fullmap-canvas'), fX = fC.getContext('2d'), cEl = document.getElementById('coord-readout');
-  const mB = bake(mC.width, mC.height, st.seed), fB = bake(fC.width, fC.height, st.seed);
-  const mp = (wx, wz, w, h) => ({ x: ((wx / EXT) * 0.5 + 0.5) * w, y: ((wz / EXT) * 0.5 + 0.5) * h });
-  function draw(x, b, w, h, lb) {
-    x.drawImage(b, 0, 0); const anc = ancS.list();
-    for (const a of anc) { const p1 = mp(a.x, a.z, w, h), p2 = mp(a.bridgeTo.x, a.bridgeTo.z, w, h); x.save(); x.beginPath(); x.moveTo(p1.x, p1.y); x.lineTo(p2.x, p2.y); if (a.lit) { x.strokeStyle = '#ffe066'; x.lineWidth = lb ? 4.2 : 2.8; } else { x.setLineDash([4, 4]); x.strokeStyle = 'rgba(255,244,210,0.5)'; x.lineWidth = lb ? 2 : 1.3; } x.stroke(); x.restore(); }
-    if (st.activeRouteTarget) { const hp = mp(st.player.x, st.player.z, w, h), tp = mp(st.activeRouteTarget.x, st.activeRouteTarget.z, w, h); x.save(); x.setLineDash([4, 3]); x.strokeStyle = '#fff'; x.lineWidth = lb ? 2.6 : 1.9; x.beginPath(); x.moveTo(hp.x, hp.y); x.lineTo(tp.x, tp.y); x.stroke(); x.restore(); }
-    const ct = mp(0, 0, w, h); x.fillStyle = '#fff5cc'; x.strokeStyle = '#7a4404'; x.lineWidth = 2; x.beginPath(); x.arc(ct.x, ct.y, lb ? 7 : 4.8, 0, 6.283); x.fill(); x.stroke();
-    for (const a of anc) { const p = mp(a.x, a.z, w, h), r = lb ? 6.5 : 4.4; x.fillStyle = a.lit ? '#22b562' : '#ff8c1a'; x.strokeStyle = '#1e1610'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(p.x, p.y - r); x.lineTo(p.x + r, p.y); x.lineTo(p.x, p.y + r); x.lineTo(p.x - r, p.y); x.closePath(); x.fill(); x.stroke(); }
-    for (const r of relS.list()) { if (r.collected) continue; const p = mp(r.x, r.z, w, h); x.fillStyle = '#9b4dff'; x.strokeStyle = '#fff'; x.lineWidth = 1.2; x.beginPath(); x.arc(p.x, p.y, lb ? 5 : 3.2, 0, 6.283); x.fill(); x.stroke(); }
-    const sk = mp(st.skiff.x, st.skiff.z, w, h); x.fillStyle = '#22f6ff'; x.strokeStyle = '#093842'; x.lineWidth = 1.4; x.fillRect(sk.x - 3.4, sk.y - 3.4, 6.8, 6.8); x.strokeRect(sk.x - 3.4, sk.y - 3.4, 6.8, 6.8);
-    if (!lb) { x.fillStyle = 'rgba(30,22,16,0.75)'; x.fillRect(w * 0.5 - 8, 2, 16, 12); x.fillStyle = '#fff9e6'; x.font = '800 9px "Segoe UI",sans-serif'; x.textAlign = 'center'; x.fillText('N', w * 0.5, 11); }
-    else { x.font = '700 12px "Segoe UI",sans-serif'; x.textAlign = 'center'; for (const bm of BIOMES) { const p = mp(bm.cx, bm.cz, w, h), yO = bm.id === 'sunspire' ? 19 : 22; x.fillStyle = 'rgba(20,16,12,0.76)'; x.fillRect(p.x - 56, p.y + yO - 12, 112, 16); x.fillStyle = '#fff9e6'; x.fillText(bm.name.toUpperCase(), p.x, p.y + yO); } }
-    const hp = mp(st.player.x, st.player.z, w, h), sz = lb ? 9 : 6.6; x.save(); x.translate(hp.x, hp.y); x.rotate(-st.player.yaw); x.fillStyle = '#e03526'; x.strokeStyle = '#fff'; x.lineWidth = 1.8; x.beginPath(); x.moveTo(0, -sz); x.lineTo(sz * 0.72, sz * 0.8); x.lineTo(0, sz * 0.35); x.lineTo(-sz * 0.72, sz * 0.8); x.closePath(); x.fill(); x.stroke(); x.restore();
+  ctx.putImageData(img, 0, 0);
+  ctx.strokeStyle = 'rgba(255,250,232,0.16)';
+  ctx.lineWidth = 1;
+  for (let k = 1; k < 4; k += 1) {
+    ctx.beginPath();
+    ctx.moveTo((w * k) / 4, 0); ctx.lineTo((w * k) / 4, h);
+    ctx.moveTo(0, (h * k) / 4); ctx.lineTo(w, (h * k) / 4);
+    ctx.stroke();
   }
-  return {
-    update() { draw(mX, mB, mC.width, mC.height, false); const ex = Math.round(st.player.x), nz = Math.round(-st.player.z); cEl.textContent = `${ex >= 0 ? 'E' : 'W'} ${Math.abs(ex)} · ${nz >= 0 ? 'N' : 'S'} ${Math.abs(nz)}`; if (st.mapOpen) draw(fX, fB, fC.width, fC.height, true); },
-    renderFullMap: () => draw(fX, fB, fC.width, fC.height, true),
-  };
+  return off;
+}
+
+function drawDot(ctx, x, y, r, fill, stroke, lw = 1.6) {
+  ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
+
+export function createMinimapCanvas(anchorsSystem, relicsSystem, state) {
+  const mini = document.getElementById('minimap-canvas');
+  const full = document.getElementById('fullmap-canvas');
+  const miniCtx = mini.getContext('2d');
+  const fullCtx = full.getContext('2d');
+  const coordEl = document.getElementById('coord-readout');
+  const miniBase = bakeArchipelagoChart(mini.width, mini.height, state.seed);
+  const fullBase = bakeArchipelagoChart(full.width, full.height, state.seed);
+  const toMap = (wx, wz, w, h) => ({ x: ((wx / MAP_EXTENT) * 0.5 + 0.5) * w, y: ((wz / MAP_EXTENT) * 0.5 + 0.5) * h });
+
+  function drawArchipelagoOverlay(ctx, base, w, h, labels) {
+    ctx.drawImage(base, 0, 0);
+    const anchors = anchorsSystem.list();
+    for (const a of anchors) {
+      const p1 = toMap(a.x, a.z, w, h); const p2 = toMap(a.bridgeTo.x, a.bridgeTo.z, w, h);
+      ctx.save(); ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = a.lit ? '#ffe066' : 'rgba(255,244,210,0.62)';
+      ctx.lineWidth = a.lit ? (labels ? 4.8 : 2.8) : (labels ? 2.4 : 1.3);
+      if (!a.lit) ctx.setLineDash([5, 4]);
+      ctx.stroke(); ctx.restore();
+    }
+    if (state.activeRouteTarget) {
+      const hp = toMap(state.player.x, state.player.z, w, h);
+      const tp = toMap(state.activeRouteTarget.x, state.activeRouteTarget.z, w, h);
+      ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = '#fff'; ctx.lineWidth = labels ? 3.2 : 1.9;
+      ctx.beginPath(); ctx.moveTo(hp.x, hp.y); ctx.lineTo(tp.x, tp.y); ctx.stroke(); ctx.restore();
+    }
+
+    const ctr = toMap(0, 0, w, h);
+    drawDot(ctx, ctr.x, ctr.y, labels ? 8 : 4.8, '#fff5cc', '#7a4404', 2);
+
+    for (const a of anchors) {
+      const pt = toMap(a.x, a.z, w, h); const r = labels ? 7.5 : 4.4;
+      ctx.fillStyle = a.lit ? '#22b562' : '#ff8c1a'; ctx.strokeStyle = '#1e1610'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pt.x, pt.y - r); ctx.lineTo(pt.x + r, pt.y); ctx.lineTo(pt.x, pt.y + r); ctx.lineTo(pt.x - r, pt.y); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    for (const r of relicsSystem.list()) {
+      if (!r.collected) {
+        const pt = toMap(r.x, r.z, w, h);
+        drawDot(ctx, pt.x, pt.y, labels ? 5.6 : 3.2, '#9b4dff', '#fff', 1.4);
+      }
+    }
+    const sk = toMap(state.skiff.x, state.skiff.z, w, h); const sz = labels ? 9 : 6.8;
+    ctx.fillStyle = '#22f6ff'; ctx.strokeStyle = '#093842'; ctx.lineWidth = 1.5;
+    ctx.fillRect(sk.x - sz * 0.5, sk.y - sz * 0.5, sz, sz); ctx.strokeRect(sk.x - sz * 0.5, sk.y - sz * 0.5, sz, sz);
+
+    ctx.textAlign = 'center';
+    if (!labels) {
+      ctx.fillStyle = 'rgba(30,22,16,0.78)'; ctx.fillRect(w * 0.5 - 8, 2, 16, 12);
+      ctx.fillStyle = '#fff9e6'; ctx.font = '800 9px "Segoe UI",sans-serif'; ctx.fillText('N', w * 0.5, 11);
+    } else {
+      ctx.font = '800 12.5px "Segoe UI",sans-serif';
+      for (const b of BIOMES) {
+        const pt = toMap(b.cx, b.cz, w, h); const yOff = b.id === 'sunspire' ? 21 : 25;
+        ctx.fillStyle = 'rgba(20,16,12,0.84)'; ctx.fillRect(pt.x - 66, pt.y + yOff - 13, 132, 18);
+        ctx.fillStyle = '#fff9e6'; ctx.fillText(b.name.toUpperCase(), pt.x, pt.y + yOff);
+      }
+    }
+
+    const hp = toMap(state.player.x, state.player.z, w, h); const pSz = labels ? 10 : 6.6;
+    ctx.save(); ctx.translate(hp.x, hp.y); ctx.rotate(-state.player.yaw);
+    ctx.fillStyle = '#e03526'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, -pSz); ctx.lineTo(pSz * 0.72, pSz * 0.8); ctx.lineTo(0, pSz * 0.35); ctx.lineTo(-pSz * 0.72, pSz * 0.8); ctx.closePath();
+    ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+
+  function update() {
+    drawArchipelagoOverlay(miniCtx, miniBase, mini.width, mini.height, false);
+    const ex = Math.round(state.player.x); const nz = Math.round(-state.player.z);
+    coordEl.textContent = `${ex >= 0 ? 'E' : 'W'} ${Math.abs(ex)} · ${nz >= 0 ? 'N' : 'S'} ${Math.abs(nz)}`;
+    if (state.mapOpen) drawArchipelagoOverlay(fullCtx, fullBase, full.width, full.height, true);
+  }
+
+  function renderFullChart() { drawArchipelagoOverlay(fullCtx, fullBase, full.width, full.height, true); }
+
+  return { update, renderFullMap: renderFullChart };
 }
